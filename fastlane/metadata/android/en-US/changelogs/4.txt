@@ -1,0 +1,6 @@
+Initial public release of PhaseCheck:
+- Direct (from your seat) stereo wiring & 3-band phase sum test
+- Up close 2-step (L/R) and optional 3-step (L/R/C) polarity & swap check
+- TV Sync passive listening mode with shareable lossless 48 kHz WAV test files
+- Manual soundboard for ear checks and woofer polarity pops
+- Plain-English verdicts with expandable advanced acoustic results

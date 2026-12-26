@@ -1,0 +1,18 @@
+PhaseCheck is an offline Android utility for verifying stereo (2.0) and front-stage (3.0 with Center) speaker wiring using your phone's microphone. It detects swapped Left/Right channels, flipped +/- polarity, missing speakers, and large level imbalances — with plain-English verdicts by default and detailed acoustic diagnostics on demand.
+
+Works with any AV receiver, stereo amplifier, or powered speaker setup (Denon, Marantz, Yamaha, Onkyo, Sony, and more).
+
+Features:
+* Check from your seat (~25 s): Plays chirp-synced test pulses and a 3-band low-mid phase sum test (100-360 Hz) over Bluetooth, HDMI, or AUX.
+* Check up close (2-step L/R or 3-step L/R/C): Hold your phone ~15-20 cm in front of each woofer to eliminate room reflections and automatically detect both L/R channel swap and +/- polarity inversion. Includes an optional Center (3.0) step compared in the 80-800 Hz woofer band.
+* TV Sync mode: No Bluetooth needed — share the bundled lossless 48 kHz WAV test tracks (or play the companion TV video) from a USB stick, Plex, Cast, or media player, and let your phone passively lock onto embedded chirp markers.
+* Manual test sounds: Loop Left/Right 440 Hz tones, In-Phase vs. Out-of-Phase bass, tweeter pink noise, and woofer polarity pops.
+* Simple by default, advanced on demand: Shows clear pass/fail verdicts and fix steps, with an expandable "Show advanced results" section displaying dB levels, noise floor, balance, 3-band phase deltas, pulse waveform overlay, correlation scores, and a shareable diagnostic summary.
+
+How it works:
+* Uses single-channel linear FM chirp markers with FFT matched filtering so arbitrary Bluetooth/HDMI/TV latency is automatically compensated and inverted speakers cannot cancel sync markers.
+* Uses phase-invariant periodic comb pulse stacking so speaker ports, phone mic DSP, and Bluetooth codecs do not break polarity detection.
+* Prefers raw UNPROCESSED mic capture when available and disables attached AGC, NoiseSuppressor, and AcousticEchoCanceler effects.
+
+Privacy:
+PhaseCheck works 100% offline with no internet permission, no accounts, no analytics, and no tracking. Microphone audio is analyzed strictly in memory on your device and is never saved or uploaded.
