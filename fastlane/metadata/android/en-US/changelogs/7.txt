@@ -1,0 +1,7 @@
+Hi-fi owner's manual redesign:
+- Switched to a warm paper canvas (#F5F2ED), charcoal ink, and binding-post red (+)/black (-) palette
+- Added real studio bookshelf speaker photography for 2.0 stereo and 3.0 front-stage views
+- Added editorial serif headings and a plain "What gets checked" breakdown right on the home screen
+- Replaced the stock Material bottom-nav pill with a clean hairline rule indicator
+- Added a visual red/black binding-post wiring diagram inside polarity verdict cards
+- Updated the launcher and store icon to match the warm paper and binding-post red theme

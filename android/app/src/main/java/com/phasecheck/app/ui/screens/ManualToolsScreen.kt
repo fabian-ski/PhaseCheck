@@ -1,7 +1,6 @@
 package com.phasecheck.app.ui.screens
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -35,7 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.phasecheck.app.PhaseCheckUiState
 import com.phasecheck.app.audio.ManualSignalKind
 import com.phasecheck.app.ui.theme.AppColors
-import com.phasecheck.app.ui.theme.AppRadii
 import com.phasecheck.app.ui.theme.AppType
 import kotlin.math.roundToInt
 
@@ -52,83 +49,48 @@ fun ManualToolsScreen(
             .padding(horizontal = 20.dp, vertical = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp)
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Manual tones", style = MaterialTheme.typography.headlineMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text("Manual tones", style = MaterialTheme.typography.headlineLarge)
             Text(
-                "Loop individual test signals to check by ear or watch woofer movement",
+                "Loop a single signal to check left and right by ear or watch a woofer cone move outward",
                 style = MaterialTheme.typography.bodyMedium,
-                color = AppColors.TextSecondary
+                color = AppColors.InkSecondary
             )
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(AppRadii.Card))
-                .background(AppColors.Surface)
-                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Output level", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "${(state.manualVolume * 100).roundToInt()}%",
-                    style = AppType.MonoMeta,
-                    color = AppColors.TextPrimary
-                )
+                Text("Output level", style = MaterialTheme.typography.titleSmall, color = AppColors.InkMuted)
+                Text("${(state.manualVolume * 100).roundToInt()}%", style = AppType.MonoMeta, color = AppColors.Ink)
             }
             Slider(
                 value = state.manualVolume,
                 onValueChange = onVolumeChange,
                 valueRange = 0.05f..0.85f,
                 colors = SliderDefaults.colors(
-                    thumbColor = AppColors.TextPrimary,
-                    activeTrackColor = AppColors.Accent,
-                    inactiveTrackColor = AppColors.SurfaceRaised
+                    thumbColor = AppColors.Ink,
+                    activeTrackColor = AppColors.TerminalRed,
+                    inactiveTrackColor = AppColors.PaperRecessed
                 )
             )
         }
 
-        SignalSection(
-            title = "Channel check",
-            items = listOf(ManualSignalKind.LEFT_TONE, ManualSignalKind.RIGHT_TONE),
-            active = state.activeManualSignal,
-            onToggle = onToggleTone
-        )
-
-        SignalSection(
-            title = "Bass phase",
-            items = listOf(ManualSignalKind.BOTH_IN_PHASE, ManualSignalKind.BOTH_OUT_OF_PHASE),
-            active = state.activeManualSignal,
-            onToggle = onToggleTone
-        )
-
-        SignalSection(
-            title = "Center speaker",
-            items = listOf(ManualSignalKind.CENTER_TONE, ManualSignalKind.CENTER_PULSE),
-            active = state.activeManualSignal,
-            onToggle = onToggleTone
-        )
-
-        SignalSection(
-            title = "Driver checks",
-            items = listOf(
-                ManualSignalKind.LEFT_PINK,
-                ManualSignalKind.RIGHT_PINK,
-                ManualSignalKind.LEFT_PULSE,
-                ManualSignalKind.RIGHT_PULSE
-            ),
-            active = state.activeManualSignal,
-            onToggle = onToggleTone
+        ToneGroup("Channel check", listOf(ManualSignalKind.LEFT_TONE, ManualSignalKind.RIGHT_TONE), state.activeManualSignal, onToggleTone)
+        ToneGroup("Bass phase", listOf(ManualSignalKind.BOTH_IN_PHASE, ManualSignalKind.BOTH_OUT_OF_PHASE), state.activeManualSignal, onToggleTone)
+        ToneGroup("Center speaker", listOf(ManualSignalKind.CENTER_TONE, ManualSignalKind.CENTER_PULSE), state.activeManualSignal, onToggleTone)
+        ToneGroup(
+            "Driver checks",
+            listOf(ManualSignalKind.LEFT_PINK, ManualSignalKind.RIGHT_PINK, ManualSignalKind.LEFT_PULSE, ManualSignalKind.RIGHT_PULSE),
+            state.activeManualSignal,
+            onToggleTone
         )
 
         state.errorMessage?.let { err ->
-            Text(err, color = AppColors.Negative, style = MaterialTheme.typography.bodySmall)
+            Text(err, color = AppColors.TerminalRed, style = MaterialTheme.typography.bodySmall)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -136,54 +98,45 @@ fun ManualToolsScreen(
 }
 
 @Composable
-private fun SignalSection(
+private fun ToneGroup(
     title: String,
     items: List<ManualSignalKind>,
     active: ManualSignalKind?,
     onToggle: (ManualSignalKind) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, color = AppColors.TextMuted)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(AppRadii.Card))
-                .background(AppColors.Surface)
-                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-        ) {
-            items.forEachIndexed { idx, kind ->
-                val isPlaying = active == kind
-                Row(
+    Column {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = AppColors.InkMuted)
+        Spacer(Modifier.height(6.dp))
+        HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
+        items.forEach { kind ->
+            val isPlaying = active == kind
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(if (isPlaying) AppColors.PaperRecessed else AppColors.Paper)
+                    .clickable { onToggle(kind) }
+                    .padding(vertical = 12.dp, horizontal = if (isPlaying) 8.dp else 0.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .background(if (isPlaying) AppColors.SurfaceRaised else AppColors.Surface)
-                        .clickable { onToggle(kind) }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(if (isPlaying) AppColors.Accent else AppColors.HairlineStrong)
-                    )
-                    Spacer(Modifier.width(12.dp))
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(kind.label, style = MaterialTheme.typography.titleMedium)
-                        Text(kind.subtitle, style = MaterialTheme.typography.bodySmall, color = AppColors.TextMuted)
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    Icon(
-                        imageVector = if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
-                        contentDescription = if (isPlaying) "Stop" else "Play",
-                        tint = if (isPlaying) AppColors.Accent else AppColors.TextSecondary,
-                        modifier = Modifier.size(18.dp)
-                    )
+                        .size(7.dp)
+                        .clip(CircleShape)
+                        .background(if (isPlaying) AppColors.TerminalRed else AppColors.HairlineStrong)
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(kind.label, style = MaterialTheme.typography.titleMedium)
+                    Text(kind.subtitle, style = MaterialTheme.typography.bodySmall, color = AppColors.InkMuted)
                 }
-                if (idx < items.lastIndex) {
-                    HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
-                }
+                Icon(
+                    imageVector = if (isPlaying) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                    contentDescription = if (isPlaying) "Stop" else "Play",
+                    tint = if (isPlaying) AppColors.TerminalRed else AppColors.InkSecondary,
+                    modifier = Modifier.size(18.dp)
+                )
             }
+            HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
         }
     }
 }

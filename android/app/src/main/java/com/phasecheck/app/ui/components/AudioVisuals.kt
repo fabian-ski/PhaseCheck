@@ -13,6 +13,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -55,8 +57,10 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import com.phasecheck.app.R
 import com.phasecheck.app.audio.CloseMicReport
 import com.phasecheck.app.audio.FullTestReport
 import com.phasecheck.app.audio.LiveMetrics
@@ -74,22 +78,46 @@ import kotlin.math.abs
 fun verdictColor(verdict: OverallVerdict): Color = when (verdict) {
     OverallVerdict.PASS -> AppColors.Positive
     OverallVerdict.POLARITY_SWAPPED, OverallVerdict.CHANNELS_SWAPPED, OverallVerdict.SPEAKER_MISSING -> AppColors.Negative
-    OverallVerdict.LEVEL_IMBALANCE, OverallVerdict.INCONCLUSIVE -> AppColors.Accent
+    OverallVerdict.LEVEL_IMBALANCE, OverallVerdict.INCONCLUSIVE -> AppColors.Caution
 }
 
 fun polarityColor(verdict: PolarityVerdict): Color = when (verdict) {
     PolarityVerdict.IN_PHASE -> AppColors.Positive
     PolarityVerdict.OUT_OF_PHASE -> AppColors.Negative
-    PolarityVerdict.INCONCLUSIVE -> AppColors.Accent
+    PolarityVerdict.INCONCLUSIVE -> AppColors.Caution
 }
 
 /**
- * Architectural front-stage speaker diagram — the single visual anchor of the app.
- * Uses matte graphite cabinets and a restrained amber highlight on the active channel.
- * No looping resize/glow animations; only a quiet opacity cue when live listening is active.
+ * Red (+) and charcoal (-) binding-post pair — PhaseCheck's signature mark.
  */
 @Composable
-fun SpeakerStageVisualizer(
+fun BindingPostPair(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(AppColors.TerminalRed)
+        )
+        Box(
+            modifier = Modifier
+                .size(10.dp)
+                .clip(CircleShape)
+                .background(AppColors.Ink)
+        )
+    }
+}
+
+/**
+ * Real studio bookshelf speaker photo resting seamlessly on the #F5F2ED paper canvas.
+ * No card border or box chrome around the photograph — only quiet hairline channel labels underneath.
+ */
+@Composable
+fun SpeakerStageHero(
     leftActive: Boolean,
     rightActive: Boolean,
     statusHint: String? = null,
@@ -101,216 +129,207 @@ fun SpeakerStageVisualizer(
     centerLabel: String = "Center",
     modifier: Modifier = Modifier
 ) {
+    val imageRes = if (showCenter) R.drawable.speakers_trio else R.drawable.speakers_stereo
+
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.Panel))
-            .background(AppColors.Surface)
-            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Panel))
-            .padding(20.dp),
+        modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Subtle listening status line (signature dot + label)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = if (showCenter) "Front stage (3.0)" else "Stereo stage (2.0)",
-                style = MaterialTheme.typography.bodySmall,
-                color = AppColors.TextMuted
+        // Seamless studio photograph with feathered edges into #F5F2ED paper
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = if (showCenter) "Left, center, and right speakers" else "Left and right stereo speakers",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(if (showCenter) 2.0f else 2.05f)
             )
-            LiveDotLabel(isLive = isListening)
+            // Soft edge vignette matching Paper hides any 1-byte JPEG/WebP seam
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.verticalGradient(
+                            0.0f to AppColors.Paper,
+                            0.12f to Color.Transparent,
+                            0.88f to Color.Transparent,
+                            1.0f to AppColors.Paper
+                        )
+                    )
+            )
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        androidx.compose.ui.graphics.Brush.horizontalGradient(
+                            0.0f to AppColors.Paper,
+                            0.08f to Color.Transparent,
+                            0.92f to Color.Transparent,
+                            1.0f to AppColors.Paper
+                        )
+                    )
+            )
         }
 
-        Spacer(Modifier.height(20.dp))
+        // Quiet hairline channel indicators aligned directly under the speaker cabinets
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = if (showCenter) 20.dp else 72.dp),
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            ChannelIndicator(label = leftLabel, active = leftActive, modifier = Modifier.weight(1f))
+            if (showCenter) {
+                ChannelIndicator(label = centerLabel, active = centerActive, modifier = Modifier.weight(1f))
+            }
+            ChannelIndicator(label = rightLabel, active = rightActive, modifier = Modifier.weight(1f))
+        }
 
-        // Speaker cabinets seated on a hairline acoustic axis
-        Box(modifier = Modifier.fillMaxWidth()) {
+        if (statusHint != null || isListening) {
+            Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceEvenly,
+                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SpeakerCabinet(
-                    label = leftLabel,
-                    active = leftActive,
-                    compact = showCenter
+                Text(
+                    text = statusHint ?: "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (isListening) AppColors.Ink else AppColors.InkMuted,
+                    modifier = Modifier.weight(1f)
                 )
-                if (showCenter) {
-                    SpeakerCabinet(
-                        label = centerLabel,
-                        active = centerActive,
-                        compact = true
-                    )
-                } else {
-                    // Listening position crosshair marker
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(AppColors.Deepest)
-                                .border(1.dp, AppColors.HairlineStrong, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isListening) AppColors.Accent else AppColors.TextMuted)
-                            )
-                        }
-                        Text(
-                            text = if (isListening) "Mic" else "Seat",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppColors.TextMuted
-                        )
-                    }
+                if (isListening) {
+                    Spacer(Modifier.width(12.dp))
+                    LiveListeningTag()
                 }
-                SpeakerCabinet(
-                    label = rightLabel,
-                    active = rightActive,
-                    compact = showCenter
-                )
             }
-        }
-
-        if (statusHint != null) {
-            Spacer(Modifier.height(20.dp))
-            HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = statusHint,
-                style = MaterialTheme.typography.bodyMedium,
-                color = AppColors.TextSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
         }
     }
 }
 
 @Composable
-private fun LiveDotLabel(isLive: Boolean) {
-    val dotAlpha = if (isLive) {
-        val transition = rememberInfiniteTransition(label = "liveDot")
-        val a by transition.animateFloat(
-            initialValue = 0.45f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 700, easing = AppMotion.EaseOut),
-                repeatMode = RepeatMode.Reverse
-            ),
-            label = "alpha"
+private fun ChannelIndicator(label: String, active: Boolean, modifier: Modifier = Modifier) {
+    val barColor by animateColorAsState(
+        targetValue = if (active) AppColors.TerminalRed else AppColors.HairlineStrong,
+        animationSpec = tween(AppMotion.FAST_MS, easing = AppMotion.EaseOut),
+        label = "chBar"
+    )
+    Column(
+        modifier = modifier.padding(horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(if (active) 2.dp else 1.dp)
+                .background(barColor)
         )
-        a
-    } else {
-        1f
+        Text(
+            text = if (active) "$label +" else label,
+            style = AppType.MonoMeta,
+            color = if (active) AppColors.TerminalRed else AppColors.InkMuted
+        )
     }
+}
 
+@Composable
+private fun LiveListeningTag() {
+    val transition = rememberInfiniteTransition(label = "micPulse")
+    val alpha by transition.animateFloat(
+        initialValue = 0.4f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 700, easing = AppMotion.EaseOut),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "micAlpha"
+    )
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
                 .size(6.dp)
                 .clip(CircleShape)
-                .background(
-                    if (isLive) AppColors.Accent.copy(alpha = dotAlpha)
-                    else AppColors.TextMuted.copy(alpha = 0.5f)
-                )
+                .background(AppColors.TerminalRed.copy(alpha = alpha))
         )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text = if (isLive) "Listening" else "Idle",
-            style = MaterialTheme.typography.bodySmall,
-            color = if (isLive) AppColors.TextPrimary else AppColors.TextMuted
-        )
+        Spacer(Modifier.width(6.dp))
+        Text("Listening", style = AppType.MonoMeta, color = AppColors.TerminalRed)
     }
 }
 
+/**
+ * Compact schematic showing red (+) and charcoal (-) wires between receiver and speaker.
+ * Clearly shows straight wiring vs. flipped (reversed) wiring when polarity fails.
+ */
 @Composable
-private fun SpeakerCabinet(
-    label: String,
-    active: Boolean,
-    compact: Boolean
+fun BindingPostDiagram(
+    flipped: Boolean,
+    modifier: Modifier = Modifier
 ) {
-    val bg by animateColorAsState(
-        targetValue = if (active) AppColors.SurfaceRaised else AppColors.Deepest,
-        animationSpec = tween(AppMotion.FAST_MS, easing = AppMotion.EaseOut),
-        label = "cabBg"
-    )
-    val border by animateColorAsState(
-        targetValue = if (active) AppColors.Accent.copy(alpha = 0.72f) else AppColors.Hairline,
-        animationSpec = tween(AppMotion.FAST_MS, easing = AppMotion.EaseOut),
-        label = "cabBorder"
-    )
-    val ringColor by animateColorAsState(
-        targetValue = if (active) AppColors.Accent else AppColors.HairlineStrong,
-        animationSpec = tween(AppMotion.FAST_MS, easing = AppMotion.EaseOut),
-        label = "ringColor"
-    )
-
     Column(
-        modifier = Modifier
-            .width(if (compact) 88.dp else 104.dp)
-            .clip(RoundedCornerShape(AppRadii.Card))
-            .background(bg)
-            .border(1.dp, border, RoundedCornerShape(AppRadii.Card))
-            .padding(vertical = 12.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(AppRadii.Control))
+            .background(AppColors.Paper)
+            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Control))
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        // Polarity mark signature (+ dot or quiet dot)
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Receiver", style = AppType.MonoMeta, color = AppColors.InkMuted)
             Text(
-                text = label,
-                style = MaterialTheme.typography.titleSmall,
-                color = if (active) AppColors.TextPrimary else AppColors.TextSecondary
+                text = if (flipped) "Crossed (swap one end)" else "Matched (+ to +, − to −)",
+                style = AppType.MonoMeta,
+                color = if (flipped) AppColors.TerminalRed else AppColors.Positive
             )
-            if (active) {
-                Text(
-                    text = "+",
-                    style = AppType.MonoMeta,
-                    color = AppColors.Accent
-                )
-            }
+            Text("Speaker", style = AppType.MonoMeta, color = AppColors.InkMuted)
         }
-        Spacer(Modifier.height(12.dp))
-        // Machined woofer concentric rings
-        Box(
+        Canvas(
             modifier = Modifier
-                .size(if (compact) 44.dp else 52.dp)
-                .clip(CircleShape)
-                .background(AppColors.Deepest)
-                .border(1.5.dp, ringColor, CircleShape),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .height(44.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(if (compact) 28.dp else 32.dp)
-                    .clip(CircleShape)
-                    .border(1.dp, AppColors.HairlineStrong, CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(if (compact) 12.dp else 14.dp)
-                        .clip(CircleShape)
-                        .background(if (active) AppColors.Accent else AppColors.SurfaceRaised)
-                )
+            val leftX = 24f
+            val rightX = size.width - 24f
+            val topY = 12f
+            val botY = size.height - 12f
+            val stroke = Stroke(width = 4f, cap = StrokeCap.Round)
+
+            // Red (+) wire
+            val redPath = Path().apply {
+                moveTo(leftX, topY)
+                if (flipped) {
+                    cubicTo(size.width * 0.4f, topY, size.width * 0.6f, botY, rightX, botY)
+                } else {
+                    lineTo(rightX, topY)
+                }
             }
+            // Black (-) wire
+            val blkPath = Path().apply {
+                moveTo(leftX, botY)
+                if (flipped) {
+                    cubicTo(size.width * 0.4f, botY, size.width * 0.6f, topY, rightX, topY)
+                } else {
+                    lineTo(rightX, botY)
+                }
+            }
+
+            drawPath(blkPath, color = AppColors.Ink, style = stroke)
+            drawPath(redPath, color = AppColors.TerminalRed, style = stroke)
+
+            // Left (Receiver) binding posts: + top (red), - bottom (charcoal)
+            drawCircle(AppColors.TerminalRed, radius = 8f, center = Offset(leftX, topY))
+            drawCircle(AppColors.Ink, radius = 8f, center = Offset(leftX, botY))
+            // Right (Speaker) binding posts
+            drawCircle(if (flipped) AppColors.Ink else AppColors.TerminalRed, radius = 8f, center = Offset(rightX, topY))
+            drawCircle(if (flipped) AppColors.TerminalRed else AppColors.Ink, radius = 8f, center = Offset(rightX, botY))
         }
     }
 }
 
 /**
- * Restrained horizontal mic meter (no neon gradient, tabular mono readout).
+ * Calm ink-on-paper sound level strip (visible only while measuring).
  */
 @Composable
 fun FriendlySoundMeter(
@@ -321,50 +340,42 @@ fun FriendlySoundMeter(
     val levelNorm = ((metrics.rmsDb + 68f) / 60f).coerceIn(0f, 1f)
     val hintText = when {
         !isActive -> "Microphone ready"
-        levelNorm < 0.08f -> "Quiet — raise volume slightly"
-        levelNorm > 0.90f -> "Clipping — lower volume slightly"
-        else -> "Input level good"
+        levelNorm < 0.08f -> "Quiet — turn volume up slightly"
+        levelNorm > 0.90f -> "Very loud — lower volume slightly"
+        else -> "Hearing speakers clearly"
     }
     val fillColor = when {
         !isActive -> AppColors.HairlineStrong
-        levelNorm > 0.90f -> AppColors.Negative
-        levelNorm < 0.08f -> AppColors.Accent
+        levelNorm > 0.90f -> AppColors.TerminalRed
+        levelNorm < 0.08f -> AppColors.Caution
         else -> AppColors.Positive
     }
 
     Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.Card))
-            .background(AppColors.Surface)
-            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(hintText, style = MaterialTheme.typography.bodySmall, color = AppColors.TextSecondary)
+            Text(hintText, style = MaterialTheme.typography.bodySmall, color = AppColors.InkSecondary)
             Text(
                 text = if (isActive) String.format("%.0f dBFS", metrics.rmsDb) else "—",
-                style = AppType.MonoMeta,
-                color = AppColors.TextMuted
+                style = AppType.MonoMeta
             )
         }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(AppColors.SurfaceRaised)
+                .height(3.dp)
+                .background(AppColors.PaperRecessed)
         ) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth(if (isActive) levelNorm.coerceAtLeast(0.02f) else 0f)
-                    .height(4.dp)
-                    .clip(RoundedCornerShape(2.dp))
+                    .height(3.dp)
                     .background(fillColor)
             )
         }
@@ -377,8 +388,8 @@ enum class CheckState { OK, BAD, UNKNOWN }
 fun FriendlyCheckRow(label: String, statusText: String, state: CheckState) {
     val color = when (state) {
         CheckState.OK -> AppColors.Positive
-        CheckState.BAD -> AppColors.Negative
-        CheckState.UNKNOWN -> AppColors.Accent
+        CheckState.BAD -> AppColors.TerminalRed
+        CheckState.UNKNOWN -> AppColors.Caution
     }
     val icon = when (state) {
         CheckState.OK -> Icons.Rounded.CheckCircle
@@ -393,21 +404,16 @@ fun FriendlyCheckRow(label: String, statusText: String, state: CheckState) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(modifier = Modifier.width(24.dp), contentAlignment = Alignment.CenterStart) {
-                Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-            }
-            Text(label, style = MaterialTheme.typography.bodyMedium, color = AppColors.TextPrimary)
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = AppColors.Ink)
         }
-        Text(
-            statusText,
-            style = MaterialTheme.typography.bodyMedium,
-            color = color
-        )
+        Text(statusText, style = AppType.MonoMeta, color = color)
     }
 }
 
 /**
- * Quiet, unambiguous result card: neutral surface + hairline + single semantic status cue.
+ * Editorial verdict card printed like a hi-fi test certificate.
  */
 @Composable
 fun FriendlyVerdictCard(
@@ -428,76 +434,53 @@ fun FriendlyVerdictCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.Panel))
-            .background(AppColors.Surface)
-            .border(1.dp, AppColors.HairlineStrong, RoundedCornerShape(AppRadii.Panel))
+            .clip(RoundedCornerShape(AppRadii.Card))
+            .background(AppColors.PaperElevated)
+            .border(1.dp, AppColors.HairlineStrong, RoundedCornerShape(AppRadii.Card))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Header row: status mark + title/subtitle left-aligned (no centered hero slop)
         Row(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(AppRadii.Control))
-                    .background(accent.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
-            }
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.padding(top = 4.dp).size(22.dp))
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = AppColors.TextPrimary
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = AppColors.TextSecondary
-                )
+                Text(title, style = MaterialTheme.typography.headlineSmall, color = AppColors.Ink)
+                Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = AppColors.InkSecondary)
             }
         }
 
-        // Check rows inside nested calm surface (inner radius 12 -> 8 inside 16-8)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(AppRadii.Card))
-                .background(AppColors.Deepest)
-                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-                .padding(horizontal = 12.dp, vertical = 4.dp)
-        ) {
-            checkRows.forEachIndexed { i, (label, status, st) ->
+        // Visual wiring diagram right inside flipped/pass polarity verdicts!
+        if (verdict == OverallVerdict.POLARITY_SWAPPED) {
+            BindingPostDiagram(flipped = true)
+        } else if (verdict == OverallVerdict.PASS) {
+            BindingPostDiagram(flipped = false)
+        }
+
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
+            checkRows.forEach { (label, status, st) ->
                 FriendlyCheckRow(label, status, st)
-                if (i < checkRows.lastIndex) {
-                    HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
-                }
+                HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
             }
         }
 
         if (stepsToFix.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
-                    text = if (verdict == OverallVerdict.PASS) "Notes" else "Next steps",
+                    text = if (verdict == OverallVerdict.PASS) "Notes" else "How to fix it",
                     style = MaterialTheme.typography.titleSmall,
-                    color = AppColors.TextMuted
+                    color = AppColors.InkMuted
                 )
                 stepsToFix.forEachIndexed { i, step ->
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = if (verdict == OverallVerdict.PASS) "·" else "${i + 1}.",
+                            text = if (verdict == OverallVerdict.PASS) "·" else "0${i + 1}",
                             style = AppType.MonoMeta,
-                            color = AppColors.TextMuted
+                            color = AppColors.InkMuted
                         )
-                        Text(
-                            text = step,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = AppColors.TextSecondary
-                        )
+                        Text(step, style = MaterialTheme.typography.bodySmall, color = AppColors.InkSecondary)
                     }
                 }
             }
@@ -505,9 +488,6 @@ fun FriendlyVerdictCard(
     }
 }
 
-/**
- * Expandable "Advanced results" panel with quiet hairline divider.
- */
 @Composable
 fun AdvancedDetailsToggle(
     expanded: Boolean,
@@ -517,33 +497,33 @@ fun AdvancedDetailsToggle(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.Panel))
-            .background(AppColors.Surface)
-            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Panel))
+            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
+            .clip(RoundedCornerShape(AppRadii.Card))
+            .background(AppColors.PaperElevated)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable { onToggle() }
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = 14.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = if (expanded) "Hide advanced results" else "Advanced results",
+                    text = if (expanded) "Hide technical details" else "Technical details",
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
-                    text = "Levels, phase bands, pulse overlay, mic path",
+                    text = "Decibels, phase bands, pulse waveform, mic path",
                     style = MaterialTheme.typography.bodySmall,
-                    color = AppColors.TextMuted
+                    color = AppColors.InkMuted
                 )
             }
             Icon(
                 imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
                 contentDescription = if (expanded) "Collapse" else "Expand",
-                tint = AppColors.TextSecondary,
+                tint = AppColors.InkSecondary,
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -561,7 +541,7 @@ fun AdvancedDetailsToggle(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(2.dp))
                 content()
             }
         }
@@ -605,39 +585,19 @@ fun AdvancedFullDetails(
     report: FullTestReport,
     onShareSummary: (String) -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        MetricPill(
-            label = "Left",
-            value = if (report.leftPresent) String.format("%.1f dB", report.leftPresenceDb) else "Missing",
-            valueColor = if (report.leftPresent) AppColors.TextPrimary else AppColors.Negative,
-            modifier = Modifier.weight(1f)
-        )
-        MetricPill(
-            label = "Right",
-            value = if (report.rightPresent) String.format("%.1f dB", report.rightPresenceDb) else "Missing",
-            valueColor = if (report.rightPresent) AppColors.TextPrimary else AppColors.Negative,
-            modifier = Modifier.weight(1f)
-        )
-        MetricPill(
-            label = "Balance",
-            value = String.format("%+.1f dB", report.balanceDb),
-            valueColor = if (abs(report.balanceDb) <= 3.0f) AppColors.TextPrimary else AppColors.Accent,
-            modifier = Modifier.weight(1f)
-        )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        MetricColumn("Left", if (report.leftPresent) String.format("%.1f dB", report.leftPresenceDb) else "—", Modifier.weight(1f))
+        MetricColumn("Right", if (report.rightPresent) String.format("%.1f dB", report.rightPresenceDb) else "—", Modifier.weight(1f))
+        MetricColumn("Balance", String.format("%+.1f dB", report.balanceDb), Modifier.weight(1f))
     }
+    HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
     PhaseBandTable(bands = report.phaseBands, combinedDeltaDb = report.combinedPhaseDeltaDb)
     report.pulsePolarity?.let { PulseOverlayCard(result = it) }
     Text(
         text = "Noise floor ${String.format("%.1f dBFS", report.noiseFloorDb)} · Mic ${if (report.usedUnprocessedMic) "unprocessed" else "mic / voice_recognition"}",
         style = AppType.MonoMeta
     )
-    SecondaryActionButton(
-        label = "Share diagnostic report",
-        onClick = { onShareSummary(buildFullSummaryText(report)) }
-    )
+    SecondaryActionButton("Share diagnostic report") { onShareSummary(buildFullSummaryText(report)) }
 }
 
 @Composable
@@ -645,24 +605,13 @@ fun AdvancedCloseMicDetails(
     report: CloseMicReport,
     onShareSummary: (String) -> Unit
 ) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        MetricPill(
-            label = "Isolation L",
-            value = String.format("%+.1f dB", report.separationLeftDb),
-            modifier = Modifier.weight(1f)
-        )
-        MetricPill(
-            label = "Isolation R",
-            value = String.format("%+.1f dB", report.separationRightDb),
-            modifier = Modifier.weight(1f)
-        )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        MetricColumn("Isolation L", String.format("%+.1f dB", report.separationLeftDb), Modifier.weight(1f))
+        MetricColumn("Isolation R", String.format("%+.1f dB", report.separationRightDb), Modifier.weight(1f))
     }
     Text(
         text = String.format(
-            "Left spot  L %.1f · R %.1f dB\nRight spot L %.1f · R %.1f dB",
+            "Left spot   L %.1f · R %.1f dB\nRight spot  L %.1f · R %.1f dB",
             report.leftAtLeftDb, report.rightAtLeftDb, report.leftAtRightDb, report.rightAtRightDb
         ),
         style = AppType.MonoMeta
@@ -672,30 +621,21 @@ fun AdvancedCloseMicDetails(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(AppRadii.Card))
-                .background(AppColors.Deepest)
-                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
+                .clip(RoundedCornerShape(AppRadii.Control))
+                .background(AppColors.Paper)
+                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Control))
                 .padding(12.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("Center woofer (80–800 Hz)", style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "${c.detectedPulses}/${c.expectedPulses}",
-                    style = AppType.MonoMeta,
-                    color = polarityColor(c.verdict)
-                )
+                Text("${c.detectedPulses}/${c.expectedPulses}", style = AppType.MonoMeta, color = polarityColor(c.verdict))
             }
             Text(
-                String.format(
-                    "%.1f dB · snr %.1f dB · vs L %+.2f · vs R %+.2f",
-                    c.peakRmsDb, c.snrDb, c.corrVsLeft, c.corrVsRight
-                ),
+                String.format("%.1f dB · snr %.1f dB · vs L %+.2f · vs R %+.2f", c.peakRmsDb, c.snrDb, c.corrVsLeft, c.corrVsRight),
                 style = AppType.MonoMeta
             )
-            if (c.markerInfo.isNotEmpty()) {
-                Text("Step 3  ${c.markerInfo}", style = AppType.MonoMeta)
-            }
+            if (c.markerInfo.isNotEmpty()) Text("Step 3  ${c.markerInfo}", style = AppType.MonoMeta)
         }
     }
     Text(
@@ -706,10 +646,15 @@ fun AdvancedCloseMicDetails(
         },
         style = AppType.MonoMeta
     )
-    SecondaryActionButton(
-        label = "Share diagnostic report",
-        onClick = { onShareSummary(buildCloseMicSummaryText(report)) }
-    )
+    SecondaryActionButton("Share diagnostic report") { onShareSummary(buildCloseMicSummaryText(report)) }
+}
+
+@Composable
+private fun MetricColumn(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = AppColors.InkMuted)
+        Text(value, style = AppType.MonoFigure)
+    }
 }
 
 @Composable
@@ -722,29 +667,24 @@ private fun SecondaryActionButton(label: String, onClick: () -> Unit) {
         shape = RoundedCornerShape(AppRadii.Control),
         border = BorderStroke(1.dp, AppColors.HairlineStrong),
         colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = AppColors.SurfaceRaised,
-            contentColor = AppColors.TextPrimary
+            containerColor = AppColors.Paper,
+            contentColor = AppColors.Ink
         )
     ) {
-        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp), tint = AppColors.TextSecondary)
+        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp), tint = AppColors.InkSecondary)
         Spacer(Modifier.width(8.dp))
         Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
 /**
- * Studio oscilloscope-style overlay: one warm amber trace (Left) vs a quiet neutral trace (Right).
+ * Paper strip-chart oscilloscope: binding-post red (Left) vs charcoal ink (Right).
  */
 @Composable
 fun PulseOverlayCard(result: PulsePolarityResult) {
     val verdictCol = polarityColor(result.verdict)
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.Card))
-            .background(AppColors.Deepest)
-            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-            .padding(12.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Row(
@@ -753,27 +693,21 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text("Pulse overlay", style = MaterialTheme.typography.titleMedium)
-            Text(
-                text = String.format("r %+.2f", result.correlation),
-                style = AppType.MonoMeta,
-                color = verdictCol
-            )
+            Text(String.format("r %+.2f", result.correlation), style = AppType.MonoMeta, color = verdictCol)
         }
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(104.dp)
                 .clip(RoundedCornerShape(AppRadii.Control))
-                .background(AppColors.Background)
+                .background(AppColors.Paper)
                 .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Control))
         ) {
             val midY = size.height / 2f
-            val gridColor = Color(0x12EDEDED)
-            val dash = PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f)
-            // Subtle oscilloscope grid
-            drawLine(gridColor, Offset(0f, size.height * 0.25f), Offset(size.width, size.height * 0.25f), strokeWidth = 1f, pathEffect = dash)
-            drawLine(gridColor, Offset(0f, size.height * 0.75f), Offset(size.width, size.height * 0.75f), strokeWidth = 1f, pathEffect = dash)
-            drawLine(Color(0x20EDEDED), Offset(0f, midY), Offset(size.width, midY), strokeWidth = 1f)
+            val dash = PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f)
+            drawLine(AppColors.Hairline, Offset(0f, size.height * 0.25f), Offset(size.width, size.height * 0.25f), 1f, pathEffect = dash)
+            drawLine(AppColors.Hairline, Offset(0f, size.height * 0.75f), Offset(size.width, size.height * 0.75f), 1f, pathEffect = dash)
+            drawLine(AppColors.HairlineStrong, Offset(0f, midY), Offset(size.width, midY), 1f)
 
             fun drawWave(wave: FloatArray, color: Color, strokeWidth: Float) {
                 if (wave.isEmpty()) return
@@ -785,16 +719,11 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
                     val y = midY - (wave[i] / peak) * (midY * 0.76f)
                     if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
-                drawPath(
-                    path = path,
-                    color = color,
-                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round)
-                )
+                drawPath(path, color = color, style = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
 
-            // Quiet neutral reference behind, warm amber leading trace in front
-            drawWave(result.rightPulse.averageWaveform, AppColors.TextSecondary.copy(alpha = 0.7f), 2.5f)
-            drawWave(result.leftPulse.averageWaveform, AppColors.Accent, 3f)
+            drawWave(result.rightPulse.averageWaveform, AppColors.Ink.copy(alpha = 0.65f), 2.5f)
+            drawWave(result.leftPulse.averageWaveform, AppColors.TerminalRed, 3f)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -802,8 +731,8 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                LegendDot(AppColors.Accent, "Left (${result.leftPulse.detectedCount}/${result.leftPulse.expectedCount})")
-                LegendDot(AppColors.TextSecondary, "Right (${result.rightPulse.detectedCount}/${result.rightPulse.expectedCount})")
+                LegendDot(AppColors.TerminalRed, "Left (${result.leftPulse.detectedCount}/${result.leftPulse.expectedCount})")
+                LegendDot(AppColors.Ink, "Right (${result.rightPulse.detectedCount}/${result.rightPulse.expectedCount})")
             }
             Text("Aligned = match", style = AppType.MonoMeta)
         }
@@ -813,94 +742,41 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
 @Composable
 private fun LegendDot(color: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(color)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(label, style = AppType.MonoMeta, color = AppColors.TextSecondary)
+        Box(modifier = Modifier.size(7.dp).clip(CircleShape).background(color))
+        Spacer(Modifier.width(6.dp))
+        Text(label, style = AppType.MonoMeta, color = AppColors.InkSecondary)
     }
 }
 
 @Composable
 fun PhaseBandTable(bands: List<PhaseBandResult>, combinedDeltaDb: Float) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(AppRadii.Card))
-            .background(AppColors.Deepest)
-            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Phase sum (3 bands)", style = MaterialTheme.typography.titleMedium)
+            Text("Bass phase sum", style = MaterialTheme.typography.titleMedium)
             val color = when {
                 combinedDeltaDb >= 2.0f -> AppColors.Positive
-                combinedDeltaDb <= -2.0f -> AppColors.Negative
-                else -> AppColors.Accent
+                combinedDeltaDb <= -2.0f -> AppColors.TerminalRed
+                else -> AppColors.Caution
             }
-            Text(
-                text = String.format("%+.1f dB", combinedDeltaDb),
-                style = AppType.MonoMeta,
-                color = color
-            )
+            Text(String.format("%+.1f dB", combinedDeltaDb), style = AppType.MonoMeta, color = color)
         }
         bands.forEachIndexed { idx, b ->
-            val color = polarityColor(b.verdict)
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(b.name, style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        text = String.format("in %.1f · out %.1f dB", b.inPhaseDb, b.outPhaseDb),
-                        style = AppType.MonoMeta
-                    )
+                    Text(String.format("in %.1f · out %.1f dB", b.inPhaseDb, b.outPhaseDb), style = AppType.MonoMeta)
                 }
-                Text(
-                    text = String.format("%+.1f dB", b.deltaDb),
-                    style = AppType.MonoMeta,
-                    color = color
-                )
+                Text(String.format("%+.1f dB", b.deltaDb), style = AppType.MonoMeta, color = polarityColor(b.verdict))
             }
-            if (idx < bands.lastIndex) {
-                HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
-            }
+            if (idx < bands.lastIndex) HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
         }
-    }
-}
-
-@Composable
-fun MetricPill(
-    label: String,
-    value: String,
-    valueColor: Color = AppColors.TextPrimary,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier
-            .clip(RoundedCornerShape(AppRadii.Card))
-            .background(AppColors.Deepest)
-            .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Text(label, style = MaterialTheme.typography.bodySmall, color = AppColors.TextMuted)
-        Text(
-            value,
-            style = AppType.MonoFigure,
-            color = valueColor
-        )
     }
 }
