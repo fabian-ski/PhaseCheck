@@ -1,9 +1,9 @@
 package com.phasecheck.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -33,10 +32,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.phasecheck.app.PhaseCheckUiState
 import com.phasecheck.app.audio.ChannelConfirm
@@ -45,6 +42,7 @@ import com.phasecheck.app.audio.TestStage
 import com.phasecheck.app.ui.components.FriendlySoundMeter
 import com.phasecheck.app.ui.components.SpeakerStageVisualizer
 import com.phasecheck.app.ui.theme.AppColors
+import com.phasecheck.app.ui.theme.AppRadii
 
 @Composable
 fun TvListenScreen(
@@ -61,71 +59,67 @@ fun TvListenScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Check using your TV", style = MaterialTheme.typography.headlineSmall)
+            Text("TV sync", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "No Bluetooth needed — play our test video or sound file on your TV and let your phone listen.",
+                "Play the test file on your TV while this phone listens",
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextSecondary
             )
         }
 
+        // Step 1: Share test audio
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(AppRadii.Panel))
                 .background(AppColors.Surface)
-                .border(1.dp, AppColors.Border, RoundedCornerShape(16.dp))
-                .padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Panel))
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            StepHeader(number = "1", title = "Send the test file to your TV")
-            Text(
-                "Share the lossless WAV to USB, Plex, Google Drive, or your PC (or play stereo_check_tv.mp4).",
-                style = MaterialTheme.typography.bodySmall
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                OutlinedButton(
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Step 1 · Send test audio", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "Export a lossless 48 kHz WAV for USB, Plex, or Cast",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AppColors.TextMuted
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TvShareButton(
+                    label = "Full WAV",
                     onClick = { onShareWav(FileExporter.ExportTrack.FULL) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Full WAV")
-                }
-                OutlinedButton(
+                    modifier = Modifier.weight(1f)
+                )
+                TvShareButton(
+                    label = "Pulses WAV",
                     onClick = { onShareWav(FileExporter.ExportTrack.CLOSE_MIC) },
-                    modifier = Modifier.weight(1f),
-                    shape = RoundedCornerShape(10.dp)
-                ) {
-                    Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text("Pulses WAV")
-                }
+                    modifier = Modifier.weight(1f)
+                )
             }
         }
 
         val leftActive = state.stage == TestStage.CAPTURING_LEFT || state.stage == TestStage.CAPTURING_PHASE
         val rightActive = state.stage == TestStage.CAPTURING_RIGHT || state.stage == TestStage.CAPTURING_PHASE
         val stageHint = when (state.stage) {
-            TestStage.WAITING_FOR_LEFT_MARKER -> "Press Play on your TV — waiting for the test to start…"
-            TestStage.CAPTURING_LEFT -> "Synced! Listening to your LEFT speaker…"
-            TestStage.WAITING_FOR_RIGHT_MARKER -> "Left done! Waiting for RIGHT speaker…"
-            TestStage.CAPTURING_RIGHT -> "Synced! Listening to your RIGHT speaker…"
-            TestStage.WAITING_FOR_PHASE_MARKER -> "Right done! Waiting for bass phase check…"
-            TestStage.CAPTURING_PHASE -> "Comparing bass fullness (both speakers)…"
-            TestStage.ANALYZING -> "Checking the results…"
-            else -> "Tap Start Listening below, then press Play on your TV (receiver in Stereo/Direct)."
+            TestStage.WAITING_FOR_LEFT_MARKER -> "Waiting for playback to begin"
+            TestStage.CAPTURING_LEFT -> "Listening to left speaker"
+            TestStage.WAITING_FOR_RIGHT_MARKER -> "Waiting for right speaker"
+            TestStage.CAPTURING_RIGHT -> "Listening to right speaker"
+            TestStage.WAITING_FOR_PHASE_MARKER -> "Waiting for phase check"
+            TestStage.CAPTURING_PHASE -> "Comparing bass sum across both speakers"
+            TestStage.ANALYZING -> "Analyzing recording"
+            else -> "Step 2 — start listening, then press play on your TV"
         }
 
         SpeakerStageVisualizer(
             leftActive = leftActive,
             rightActive = rightActive,
-            pulseHint = stageHint,
+            statusHint = stageHint,
             isListening = state.isRunning
         )
 
@@ -133,36 +127,55 @@ fun TvListenScreen(
             FriendlySoundMeter(metrics = state.liveMetrics, isActive = true)
             LinearProgressIndicator(
                 progress = { state.progress },
-                modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
-                color = AppColors.AccentPurple,
-                trackColor = AppColors.SurfaceElevated
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(4.dp)
+                    .clip(RoundedCornerShape(2.dp)),
+                color = AppColors.Accent,
+                trackColor = AppColors.SurfaceRaised
             )
         }
 
         state.errorMessage?.let { err ->
-            Text(err, color = AppColors.AccentRed, style = MaterialTheme.typography.bodySmall)
+            Text(err, color = AppColors.Negative, style = MaterialTheme.typography.bodySmall)
         }
 
         if (state.isRunning) {
             OutlinedButton(
                 onClick = onStop,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(14.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(AppRadii.Control),
+                border = BorderStroke(1.dp, AppColors.HairlineStrong),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = AppColors.SurfaceRaised,
+                    contentColor = AppColors.TextPrimary
+                )
             ) {
-                Icon(Icons.Rounded.Stop, contentDescription = null)
+                Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text("Stop Listening")
+                Text("Stop listening", style = MaterialTheme.typography.labelLarge)
             }
         } else {
             Button(
                 onClick = onStartListening,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentPurple)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp),
+                shape = RoundedCornerShape(AppRadii.Control),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AppColors.TextPrimary,
+                    contentColor = AppColors.Deepest
+                ),
+                elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
             ) {
-                Icon(Icons.Rounded.Hearing, contentDescription = null)
+                Icon(Icons.Rounded.Hearing, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
-                Text(if (state.tvReport == null) "2. Start Listening for TV" else "Listen Again")
+                Text(
+                    if (state.tvReport == null) "Start listening" else "Listen again",
+                    style = MaterialTheme.typography.labelLarge
+                )
             }
         }
 
@@ -176,24 +189,28 @@ fun TvListenScreen(
             )
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun StepHeader(number: String, title: String) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(AppColors.AccentPurple.copy(alpha = 0.22f))
-                .border(1.dp, AppColors.AccentPurple.copy(alpha = 0.6f), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(number, style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold), color = AppColors.AccentPurple)
-        }
-        Spacer(Modifier.width(10.dp))
-        Text(title, style = MaterialTheme.typography.titleMedium)
+private fun TvShareButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier.height(40.dp),
+        shape = RoundedCornerShape(AppRadii.Control),
+        border = BorderStroke(1.dp, AppColors.HairlineStrong),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = AppColors.SurfaceRaised,
+            contentColor = AppColors.TextPrimary
+        )
+    ) {
+        Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp), tint = AppColors.TextSecondary)
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.bodyMedium)
     }
 }

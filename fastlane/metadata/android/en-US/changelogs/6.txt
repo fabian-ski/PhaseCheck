@@ -1,0 +1,8 @@
+UI redesign:
+- Switched to a matte graphite neutral palette with a single warm studio-amber accent
+- Standardized spacing on a 4 dp grid and nested corner radii (16 / 12 / 8 dp)
+- Calmed typography (400/500 weights, sentence case, tabular monospace readouts)
+- Replaced looping size/glow animations with quiet opacity cues
+- Redesigned speaker stage diagram, oscilloscope pulse overlay, and manual tone rows
+- Removed exclamation marks and shouting copy across all screens and verdicts
+- Updated launcher and store icon to match the graphite and amber design

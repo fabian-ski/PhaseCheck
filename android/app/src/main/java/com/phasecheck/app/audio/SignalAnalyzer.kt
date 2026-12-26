@@ -799,7 +799,7 @@ object SignalAnalyzer {
                 "Out-of-phase bass played stronger than in-phase ($deltaStr across low-mid bands), meaning one speaker's wires are reversed.",
                 listOf(
                     "Power off your receiver.",
-                    "Swap the + (red) and − (black) wires on ONLY ONE speaker (either Left or Right — not both).",
+                    "Swap the + (red) and − (black) wires on one speaker only (either left or right).",
                     "Re-run this test to confirm the green in-phase verdict.",
                     "Double-check no stray copper strands touch the opposite binding post."
                 )
@@ -836,7 +836,7 @@ object SignalAnalyzer {
             }
             return VerdictText(
                 OverallVerdict.PASS,
-                "Stereo wiring looks good!",
+                "Stereo wiring looks good",
                 "Both speakers responded cleanly and summed in-phase ($deltaStr stronger in-phase).$pulseNote",
                 recs
             )
@@ -921,7 +921,7 @@ object SignalAnalyzer {
                 listOf(
                     "Power off the receiver.",
                     "Move the Front L speaker cables to Front R and vice versa.",
-                    "Swap + (red) and − (black) on ONE speaker only, then re-run this test."
+                    "Swap + (red) and − (black) on one speaker only, then re-run this test."
                 )
             )
             swapped == true -> VerdictText(
@@ -940,13 +940,13 @@ object SignalAnalyzer {
                 "Close-mic pulses from Left and Right are mirror images (r = ${String.format("%.2f", polarity.correlation)}).",
                 listOf(
                     "Power off the receiver.",
-                    "Swap the + (red) and − (black) wires on ONLY ONE speaker.",
+                    "Swap the + (red) and − (black) wires on one speaker only.",
                     "Re-run this Close-Mic Check to confirm matching polarity."
                 )
             )
             polarity.verdict == PolarityVerdict.IN_PHASE && swapped == false -> VerdictText(
                 OverallVerdict.PASS,
-                "Perfectly connected!",
+                "Connected and matching",
                 "Left and Right match their physical positions and share matching woofer polarity (r = ${String.format("%+.2f", polarity.correlation)}).",
                 listOf(
                     "You're all set. If room calibration (e.g. Audyssey) still shows a phase warning, it's safe to press 'Ignore' once visually verified."
@@ -1098,14 +1098,14 @@ object SignalAnalyzer {
                 "Left & Right match each other, while Center's woofer pulse is inverted vs both (vs L: ${String.format("%+.2f", cVsL.correlation)}, vs R: ${String.format("%+.2f", cVsR.correlation)}).",
                 listOf(
                     "Turn off your receiver.",
-                    "Swap the red (+) and black (−) wires on the CENTER speaker only.",
-                    "If your Center is from a different speaker series than L/R, double-check with the grille off using Manual → Center Polarity Pop (woofer should jump OUTWARD first).",
+                    "Swap the red (+) and black (−) wires on the center speaker only.",
+                    "If your Center is from a different speaker series than L/R, double-check with the grille off using Manual → Center polarity pop (woofer should move outward first).",
                     "Re-run this check to confirm all 3 speakers turn green."
                 )
             )
             centerVerdict == PolarityVerdict.IN_PHASE -> VerdictText(
                 OverallVerdict.PASS,
-                "All 3 speakers wired correctly!",
+                "All 3 speakers match",
                 "Left, Right, and Center match in the woofer band (Center vs L: ${String.format("%+.2f", cVsL.correlation)}, vs R: ${String.format("%+.2f", cVsR.correlation)}).",
                 listOf(
                     "Remember to switch your receiver Sound Mode back to your normal movie/music preset.",
@@ -1118,7 +1118,7 @@ object SignalAnalyzer {
                 "Left & Right are good, and Center was heard (${String.format("%.0f dB", cLow.peakRmsDb)}), but its woofer pulse didn't match cleanly (vs L: ${String.format("%+.2f", cVsL.correlation)}, vs R: ${String.format("%+.2f", cVsR.correlation)}).",
                 listOf(
                     "If your Center is from a different speaker series, its cabinet or crossover can alter the pulse slightly even when wired right.",
-                    "Try holding closer (~10–15 cm) directly in front of one Center woofer cone, OR pop the grille off and tap Manual → Center Polarity Pop (cone should move OUTWARD first)."
+                    "Try holding closer (~10–15 cm) directly in front of one Center woofer cone, or pop the grille off and tap Manual → Center polarity pop (cone should move outward first)."
                 )
             )
         }

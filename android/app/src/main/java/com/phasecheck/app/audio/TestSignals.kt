@@ -498,14 +498,14 @@ object TestSignals {
 }
 
 enum class ManualSignalKind(val label: String, val subtitle: String) {
-    LEFT_TONE("Left 440 Hz", "Confirm only LEFT plays"),
-    RIGHT_TONE("Right 440 Hz", "Confirm only RIGHT plays"),
-    BOTH_IN_PHASE("In-Phase Bass", "Should sound FULL & centered"),
-    BOTH_OUT_OF_PHASE("Out-of-Phase Bass", "Should sound THIN & hollow"),
-    LEFT_PINK("Left Pink Noise", "Check left woofer + tweeter"),
-    RIGHT_PINK("Right Pink Noise", "Check right woofer + tweeter"),
-    LEFT_PULSE("Left Polarity Pop", "Watch woofer push outward (+)"),
-    RIGHT_PULSE("Right Polarity Pop", "Watch woofer push outward (+)"),
-    CENTER_TONE("Center 440 Hz", "Use Dolby Surround / Multi-Ch Stereo"),
-    CENTER_PULSE("Center Polarity Pop", "Use Dolby Surround — watch cone push outward (+)"),
+    LEFT_TONE("Left 440 Hz", "Confirm only left plays"),
+    RIGHT_TONE("Right 440 Hz", "Confirm only right plays"),
+    BOTH_IN_PHASE("In-phase bass", "Should sound full and centered"),
+    BOTH_OUT_OF_PHASE("Out-of-phase bass", "Should sound thin and hollow"),
+    LEFT_PINK("Left pink noise", "Check left woofer and tweeter"),
+    RIGHT_PINK("Right pink noise", "Check right woofer and tweeter"),
+    LEFT_PULSE("Left polarity pop", "Cone moves outward first if correct"),
+    RIGHT_PULSE("Right polarity pop", "Cone moves outward first if correct"),
+    CENTER_TONE("Center 440 Hz", "Set receiver to Dolby Surround"),
+    CENTER_PULSE("Center polarity pop", "Dolby Surround — cone moves outward first"),
 }

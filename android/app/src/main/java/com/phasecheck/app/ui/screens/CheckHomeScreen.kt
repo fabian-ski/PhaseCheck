@@ -1,5 +1,6 @@
 package com.phasecheck.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,13 +19,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
-import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.Weekend
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -42,8 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.phasecheck.app.PhaseCheckUiState
 import com.phasecheck.app.audio.ChannelConfirm
@@ -62,6 +59,7 @@ import com.phasecheck.app.ui.components.FriendlySoundMeter
 import com.phasecheck.app.ui.components.FriendlyVerdictCard
 import com.phasecheck.app.ui.components.SpeakerStageVisualizer
 import com.phasecheck.app.ui.theme.AppColors
+import com.phasecheck.app.ui.theme.AppRadii
 
 @Composable
 fun CheckHomeScreen(
@@ -90,37 +88,37 @@ fun CheckHomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Friendly header
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Check your speakers", style = MaterialTheme.typography.headlineSmall)
+            Text("Speaker check", style = MaterialTheme.typography.headlineMedium)
             Text(
-                "Make sure Left & Right aren't swapped and the red/black wires match on both speakers.",
+                "Verify left/right channels and wire polarity",
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.TextSecondary
             )
         }
 
-        // Quick 2-pill style selector
+        // Calm segmented control (replaces two loud colored cards)
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(AppRadii.Card))
+                .background(AppColors.Deepest)
+                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            StylePill(
-                icon = Icons.Rounded.Weekend,
-                title = "From your seat",
-                subtitle = "Recommended · ~25 s",
+            SegmentOption(
+                label = "From seat",
                 selected = !isCloseMic,
                 enabled = !busy,
                 onClick = { onSelectCheckStyle(TestMode.DIRECT) },
                 modifier = Modifier.weight(1f)
             )
-            StylePill(
-                icon = Icons.Rounded.Mic,
-                title = "Up close",
-                subtitle = "Most accurate · 2 steps",
+            SegmentOption(
+                label = "Up close",
                 selected = isCloseMic,
                 enabled = !busy,
                 onClick = { onSelectCheckStyle(TestMode.CLOSE_MIC) },
@@ -128,37 +126,22 @@ fun CheckHomeScreen(
             )
         }
 
-        // Compact 2-item receiver prep strip
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(AppColors.Surface)
-                .border(1.dp, AppColors.Border, RoundedCornerShape(14.dp))
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            PrepItem(Icons.Rounded.Tune, "AVR: Stereo / Direct", modifier = Modifier.weight(1f))
-            PrepItem(Icons.AutoMirrored.Rounded.VolumeUp, "Volume: comfortable", modifier = Modifier.weight(1f))
-        }
-
         if (!isCloseMic) {
-            // --- FROM YOUR SEAT (DIRECT) ---
             val leftActive = state.stage == TestStage.CAPTURING_LEFT || state.stage == TestStage.CAPTURING_PHASE
             val rightActive = state.stage == TestStage.CAPTURING_RIGHT || state.stage == TestStage.CAPTURING_PHASE
             val stageHint = when (state.stage) {
-                TestStage.PLAYING_INTRO -> "Waking up your receiver…"
-                TestStage.CAPTURING_LEFT -> "Listening to your LEFT speaker…"
-                TestStage.CAPTURING_RIGHT -> "Listening to your RIGHT speaker…"
-                TestStage.CAPTURING_PHASE -> "Comparing bass fullness (both speakers)…"
-                TestStage.ANALYZING -> "Checking the results…"
-                else -> "Connect phone to your receiver (Bluetooth or AUX) and sit centered."
+                TestStage.PLAYING_INTRO -> "Waking up audio output"
+                TestStage.CAPTURING_LEFT -> "Listening to left speaker"
+                TestStage.CAPTURING_RIGHT -> "Listening to right speaker"
+                TestStage.CAPTURING_PHASE -> "Comparing bass sum across both speakers"
+                TestStage.ANALYZING -> "Analyzing recording"
+                else -> "Receiver in Stereo or Direct mode, phone centered"
             }
 
             SpeakerStageVisualizer(
                 leftActive = leftActive,
                 rightActive = rightActive,
-                pulseHint = stageHint,
+                statusHint = stageHint,
                 isListening = state.isRunning
             )
 
@@ -166,43 +149,27 @@ fun CheckHomeScreen(
                 FriendlySoundMeter(metrics = state.liveMetrics, isActive = true)
                 LinearProgressIndicator(
                     progress = { state.progress },
-                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
-                    color = AppColors.AccentBlue,
-                    trackColor = AppColors.SurfaceElevated
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp)),
+                    color = AppColors.Accent,
+                    trackColor = AppColors.SurfaceRaised
                 )
             }
 
             state.errorMessage?.let { err ->
-                Text(err, color = AppColors.AccentRed, style = MaterialTheme.typography.bodySmall)
+                Text(err, color = AppColors.Negative, style = MaterialTheme.typography.bodySmall)
             }
 
             if (state.isRunning) {
-                OutlinedButton(
-                    onClick = onStop,
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(14.dp)
-                ) {
-                    Icon(Icons.Rounded.Stop, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Stop")
-                }
+                StopOutlineButton(label = "Stop", onClick = onStop)
             } else {
-                Button(
-                    onClick = onStartDirect,
-                    modifier = Modifier.fillMaxWidth().height(56.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentBlue)
-                ) {
-                    Icon(
-                        if (state.directReport == null) Icons.Rounded.PlayArrow else Icons.Rounded.Refresh,
-                        contentDescription = null
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        if (state.directReport == null) "Start Speaker Check" else "Run Check Again",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+                PrimaryButton(
+                    label = if (state.directReport == null) "Start check" else "Run again",
+                    icon = if (state.directReport == null) Icons.Rounded.PlayArrow else Icons.Rounded.Refresh,
+                    onClick = onStartDirect
+                )
             }
 
             state.directReport?.let { report ->
@@ -215,35 +182,41 @@ fun CheckHomeScreen(
                 )
             }
         } else {
-            // --- UP CLOSE (CLOSE-MIC 2-STEP OR 3-STEP WITH CENTER) ---
             val withCenter = state.includeCenter
             val totalSteps = if (withCenter) 3 else 2
 
-            // Stereo (2.0) / L+C+R (3.0) toggle row
+            // Quiet toggle row for optional Center (3.0)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(AppRadii.Card))
                     .background(AppColors.Surface)
-                    .border(1.dp, if (withCenter) AppColors.AccentPurple.copy(alpha = 0.55f) else AppColors.Border, RoundedCornerShape(14.dp))
+                    .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Card))
                     .clickable(enabled = !closeMeasuring) { onSetIncludeCenter(!withCenter) }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text("Also check Center speaker (3.0)", style = MaterialTheme.typography.titleMedium)
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Include center speaker", style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "Adds a 3rd step (asks you to switch your receiver to Dolby Surround / Multi-Ch Stereo).",
-                        style = MaterialTheme.typography.bodySmall
+                        "Adds step 3 using Dolby Surround or Multi-Ch Stereo",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppColors.TextMuted
                     )
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(12.dp))
                 Switch(
                     checked = withCenter,
                     onCheckedChange = onSetIncludeCenter,
                     enabled = !closeMeasuring,
-                    colors = SwitchDefaults.colors(checkedTrackColor = AppColors.AccentPurple)
+                    colors = SwitchDefaults.colors(
+                        checkedThumbColor = AppColors.Deepest,
+                        checkedTrackColor = AppColors.Accent,
+                        uncheckedThumbColor = AppColors.TextSecondary,
+                        uncheckedTrackColor = AppColors.SurfaceRaised,
+                        uncheckedBorderColor = AppColors.HairlineStrong
+                    )
                 )
             }
 
@@ -255,115 +228,86 @@ fun CheckHomeScreen(
                 state.closeMicPhase == CloseMicPhase.MEASURING_CENTER
             val hint = when (state.closeMicPhase) {
                 CloseMicPhase.IDLE ->
-                    if (withCenter) "Checks Left, Right, then Center up close — detects L/R swap and compares all 3 woofers."
-                    else "Hold your phone close to each speaker in turn. Ignores room echo and checks if Left & Right are swapped."
-                CloseMicPhase.POSITION_LEFT_READY -> "Step 1 of $totalSteps: Keep receiver in Stereo/Direct. Hold bottom of phone ~20 cm in front of LEFT woofer."
-                CloseMicPhase.MEASURING_LEFT -> "Hold steady — measuring at your LEFT speaker…"
-                CloseMicPhase.POSITION_RIGHT_READY -> "Step 2 of $totalSteps: Great! Now move ~20 cm in front of your RIGHT woofer."
-                CloseMicPhase.MEASURING_RIGHT -> "Hold steady — measuring at your RIGHT speaker…"
-                CloseMicPhase.POSITION_CENTER_READY -> "Step 3 of 3: Switch receiver to Dolby Surround (or Multi-Ch Stereo), then hold phone ~15–20 cm in front of your CENTER woofer."
-                CloseMicPhase.MEASURING_CENTER -> "Hold steady — measuring your CENTER woofer…"
-                CloseMicPhase.ANALYZING -> if (withCenter) "Comparing Left, Right & Center…" else "Comparing Left & Right speakers…"
-                CloseMicPhase.DONE -> "Done! See your results below."
-                CloseMicPhase.ERROR -> "Something interrupted the check — try again."
+                    if (withCenter) "Measures left, right, then center close to the woofer"
+                    else "Measures left and right close to each woofer to detect channel swap and polarity"
+                CloseMicPhase.POSITION_LEFT_READY -> "Step 1 of $totalSteps — hold phone 20 cm from left woofer"
+                CloseMicPhase.MEASURING_LEFT -> "Hold steady at left speaker"
+                CloseMicPhase.POSITION_RIGHT_READY -> "Step 2 of $totalSteps — hold phone 20 cm from right woofer"
+                CloseMicPhase.MEASURING_RIGHT -> "Hold steady at right speaker"
+                CloseMicPhase.POSITION_CENTER_READY -> "Step 3 of 3 — switch receiver to Dolby Surround, hold 20 cm from center woofer"
+                CloseMicPhase.MEASURING_CENTER -> "Hold steady at center speaker"
+                CloseMicPhase.ANALYZING -> if (withCenter) "Comparing left, right, and center" else "Comparing left and right"
+                CloseMicPhase.DONE -> "Measurement complete"
+                CloseMicPhase.ERROR -> "Check stopped — try again"
             }
 
             SpeakerStageVisualizer(
                 leftActive = leftActive,
                 rightActive = rightActive,
-                pulseHint = hint,
+                statusHint = hint,
                 isListening = closeMeasuring,
-                leftLabel = "1. LEFT",
-                rightLabel = "2. RIGHT",
+                leftLabel = "Left",
+                rightLabel = "Right",
                 showCenter = withCenter,
                 centerActive = centerActive,
-                centerLabel = "3. CENTER"
+                centerLabel = "Center"
             )
 
             if (closeMeasuring) {
                 FriendlySoundMeter(metrics = state.liveMetrics, isActive = true)
                 LinearProgressIndicator(
                     progress = { state.closeMicProgress },
-                    modifier = Modifier.fillMaxWidth().height(7.dp).clip(RoundedCornerShape(4.dp)),
-                    color = if (centerActive) AppColors.AccentPurple else AppColors.AccentGreen,
-                    trackColor = AppColors.SurfaceElevated
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(4.dp)
+                        .clip(RoundedCornerShape(2.dp)),
+                    color = AppColors.Accent,
+                    trackColor = AppColors.SurfaceRaised
                 )
             }
 
             state.errorMessage?.let { err ->
-                Text(err, color = AppColors.AccentRed, style = MaterialTheme.typography.bodySmall)
+                Text(err, color = AppColors.Negative, style = MaterialTheme.typography.bodySmall)
             }
 
             when (state.closeMicPhase) {
-                CloseMicPhase.IDLE, CloseMicPhase.ERROR -> {
-                    Button(
-                        onClick = onStartCloseMic,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = if (withCenter) AppColors.AccentPurple else AppColors.AccentGreen)
-                    ) {
-                        Icon(Icons.Rounded.Mic, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(if (withCenter) "Start 3-Step Check (L/R/C)" else "Start 2-Step Check")
-                    }
-                }
-                CloseMicPhase.POSITION_LEFT_READY -> {
-                    Button(
-                        onClick = onMeasureCloseLeft,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentGreen)
-                    ) {
-                        Icon(Icons.Rounded.Mic, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("I'm at the LEFT speaker — Go!")
-                    }
-                }
-                CloseMicPhase.POSITION_RIGHT_READY -> {
-                    Button(
-                        onClick = onMeasureCloseRight,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentBlue)
-                    ) {
-                        Icon(Icons.Rounded.Mic, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("I'm at the RIGHT speaker — Go!")
-                    }
-                }
-                CloseMicPhase.POSITION_CENTER_READY -> {
-                    Button(
-                        onClick = onMeasureCloseCenter,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = AppColors.AccentPurple)
-                    ) {
-                        Icon(Icons.Rounded.Mic, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Switched & at CENTER — Go!")
-                    }
-                }
-                CloseMicPhase.MEASURING_LEFT, CloseMicPhase.MEASURING_RIGHT, CloseMicPhase.MEASURING_CENTER -> {
-                    OutlinedButton(
-                        onClick = onStop,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Icon(Icons.Rounded.Stop, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Cancel")
-                    }
-                }
-                CloseMicPhase.DONE -> {
-                    OutlinedButton(
-                        onClick = onStartCloseMic,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Icon(Icons.Rounded.Refresh, contentDescription = null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(if (withCenter) "Run 3-Step Check Again" else "Run 2-Step Check Again")
-                    }
+                CloseMicPhase.IDLE, CloseMicPhase.ERROR -> PrimaryButton(
+                    label = if (withCenter) "Start 3-step check" else "Start 2-step check",
+                    icon = Icons.Rounded.Mic,
+                    onClick = onStartCloseMic
+                )
+                CloseMicPhase.POSITION_LEFT_READY -> PrimaryButton(
+                    label = "Measure left",
+                    icon = Icons.Rounded.Mic,
+                    onClick = onMeasureCloseLeft
+                )
+                CloseMicPhase.POSITION_RIGHT_READY -> PrimaryButton(
+                    label = "Measure right",
+                    icon = Icons.Rounded.Mic,
+                    onClick = onMeasureCloseRight
+                )
+                CloseMicPhase.POSITION_CENTER_READY -> PrimaryButton(
+                    label = "Measure center",
+                    icon = Icons.Rounded.Mic,
+                    onClick = onMeasureCloseCenter
+                )
+                CloseMicPhase.MEASURING_LEFT, CloseMicPhase.MEASURING_RIGHT, CloseMicPhase.MEASURING_CENTER ->
+                    StopOutlineButton(label = "Cancel", onClick = onStop)
+                CloseMicPhase.DONE -> OutlinedButton(
+                    onClick = onStartCloseMic,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(AppRadii.Control),
+                    border = BorderStroke(1.dp, AppColors.HairlineStrong),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = AppColors.SurfaceRaised,
+                        contentColor = AppColors.TextPrimary
+                    )
+                ) {
+                    Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Run again", style = MaterialTheme.typography.labelLarge)
                 }
                 CloseMicPhase.ANALYZING -> {}
             }
@@ -378,51 +322,79 @@ fun CheckHomeScreen(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
     }
 }
 
 @Composable
-private fun StylePill(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
+private fun SegmentOption(
+    label: String,
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accent = if (selected) AppColors.AccentBlue else AppColors.Border
-    Column(
+    Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(if (selected) AppColors.AccentBlue.copy(alpha = 0.14f) else AppColors.Surface)
-            .border(if (selected) 1.5.dp else 1.dp, accent, RoundedCornerShape(16.dp))
-            .clickable(enabled = enabled) { onClick() }
-            .padding(12.dp)
+            .height(36.dp)
+            .clip(RoundedCornerShape(AppRadii.Control))
+            .background(if (selected) AppColors.SurfaceRaised else Color.Transparent)
+            .then(
+                if (selected) Modifier.border(1.dp, AppColors.HairlineStrong, RoundedCornerShape(AppRadii.Control))
+                else Modifier
+            )
+            .clickable(enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center
     ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = if (selected) AppColors.AccentBlue else AppColors.TextSecondary,
-            modifier = Modifier.size(22.dp)
-        )
-        Spacer(Modifier.height(6.dp))
         Text(
-            title,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = if (selected) AppColors.TextPrimary else AppColors.TextSecondary
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (selected) AppColors.TextPrimary else AppColors.TextMuted
         )
-        Text(subtitle, style = MaterialTheme.typography.bodySmall)
     }
 }
 
 @Composable
-private fun PrepItem(icon: ImageVector, text: String, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, contentDescription = null, tint = AppColors.AccentBlue, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(6.dp))
-        Text(text, style = MaterialTheme.typography.bodySmall, color = AppColors.TextPrimary.copy(alpha = 0.9f))
+private fun PrimaryButton(
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    onClick: () -> Unit
+) {
+    Button(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+        shape = RoundedCornerShape(AppRadii.Control),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = AppColors.TextPrimary,
+            contentColor = AppColors.Deepest
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp, pressedElevation = 0.dp)
+    ) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
+    }
+}
+
+@Composable
+private fun StopOutlineButton(label: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+        shape = RoundedCornerShape(AppRadii.Control),
+        border = BorderStroke(1.dp, AppColors.HairlineStrong),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = AppColors.SurfaceRaised,
+            contentColor = AppColors.TextPrimary
+        )
+    ) {
+        Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label, style = MaterialTheme.typography.labelLarge)
     }
 }
 
@@ -435,20 +407,20 @@ fun FriendlyFullResultSection(
     onShareSummary: (String) -> Unit
 ) {
     val friendlyTitle = when (report.overallVerdict) {
-        OverallVerdict.PASS -> "All wired correctly!"
-        OverallVerdict.POLARITY_SWAPPED -> "Wires flipped on one speaker"
-        OverallVerdict.CHANNELS_SWAPPED -> "Left & Right are swapped"
-        OverallVerdict.SPEAKER_MISSING -> if (!report.leftPresent && !report.rightPresent) "Couldn't hear your speakers" else "One speaker is silent"
-        OverallVerdict.LEVEL_IMBALANCE -> "One speaker is much louder"
-        OverallVerdict.INCONCLUSIVE -> "Not quite sure yet"
+        OverallVerdict.PASS -> "Wiring looks right"
+        OverallVerdict.POLARITY_SWAPPED -> "Polarity inverted"
+        OverallVerdict.CHANNELS_SWAPPED -> "Channels swapped"
+        OverallVerdict.SPEAKER_MISSING -> if (!report.leftPresent && !report.rightPresent) "No speaker detected" else "One speaker silent"
+        OverallVerdict.LEVEL_IMBALANCE -> "Level imbalance"
+        OverallVerdict.INCONCLUSIVE -> "Inconclusive"
     }
     val friendlySubtitle = when (report.overallVerdict) {
-        OverallVerdict.PASS -> "Both speakers played clearly and worked together with strong, full bass."
-        OverallVerdict.POLARITY_SWAPPED -> "The red (+) and black (−) wires appear reversed on one speaker, making the bass thinner."
-        OverallVerdict.CHANNELS_SWAPPED -> "Sound for the Left channel came out of the Right speaker (or vice versa)."
-        OverallVerdict.SPEAKER_MISSING -> "Turn the volume up slightly and make sure both speakers are connected."
-        OverallVerdict.LEVEL_IMBALANCE -> "Both speakers work, though one side sounded much quieter than the other."
-        OverallVerdict.INCONCLUSIVE -> "Room echo made it hard to decide cleanly. Try the 'Up close' check for a crystal-clear answer."
+        OverallVerdict.PASS -> "Both speakers played clearly and summed in phase"
+        OverallVerdict.POLARITY_SWAPPED -> "Red (+) and black (−) appear reversed on one speaker"
+        OverallVerdict.CHANNELS_SWAPPED -> "Left channel played from the right speaker or vice versa"
+        OverallVerdict.SPEAKER_MISSING -> "Raise volume slightly and confirm both speakers are wired"
+        OverallVerdict.LEVEL_IMBALANCE -> "One side measured noticeably louder than the other"
+        OverallVerdict.INCONCLUSIVE -> "Try Up close to remove room reflections"
     }
     val wiringState = when {
         report.phaseSumVerdict == PolarityVerdict.IN_PHASE -> "Matching" to CheckState.OK
@@ -458,31 +430,31 @@ fun FriendlyFullResultSection(
         else -> "Unclear" to CheckState.UNKNOWN
     }
     val sideState = when (report.channelConfirm) {
-        ChannelConfirm.MATCHED -> "Correct" to CheckState.OK
+        ChannelConfirm.MATCHED -> "Confirmed" to CheckState.OK
         ChannelConfirm.SWAPPED -> "Swapped" to CheckState.BAD
-        ChannelConfirm.UNANSWERED -> "Confirm below" to CheckState.UNKNOWN
+        ChannelConfirm.UNANSWERED -> "Unconfirmed" to CheckState.UNKNOWN
     }
     val rows = listOf(
-        Triple("Left speaker", if (report.leftPresent) "Working" else "Not heard", if (report.leftPresent) CheckState.OK else CheckState.BAD),
-        Triple("Right speaker", if (report.rightPresent) "Working" else "Not heard", if (report.rightPresent) CheckState.OK else CheckState.BAD),
-        Triple("Red / Black wiring", wiringState.first, wiringState.second),
-        Triple("Left / Right sides", sideState.first, sideState.second),
+        Triple("Left speaker", if (report.leftPresent) "Detected" else "Not heard", if (report.leftPresent) CheckState.OK else CheckState.BAD),
+        Triple("Right speaker", if (report.rightPresent) "Detected" else "Not heard", if (report.rightPresent) CheckState.OK else CheckState.BAD),
+        Triple("Polarity (+/−)", wiringState.first, wiringState.second),
+        Triple("Left / right sides", sideState.first, sideState.second),
     )
     val steps = when (report.overallVerdict) {
         OverallVerdict.PASS -> listOf(
-            "If room calibration (e.g. Audyssey) still shows a phase warning, its manual says that can be a false alarm from wall reflections — safe to press 'Ignore' once visually checked."
+            "Room calibration (e.g. Audyssey) can occasionally report false phase warnings from reflections. If wires match visually, press Ignore"
         )
         OverallVerdict.POLARITY_SWAPPED -> listOf(
-            "Turn off your receiver.",
-            "Swap the red (+) and black (−) wires on ONLY ONE speaker (either Left or Right).",
-            "Run this check again to confirm everything turns green."
+            "Turn off the receiver",
+            "Swap red (+) and black (−) on one speaker only",
+            "Run this check again"
         )
         OverallVerdict.CHANNELS_SWAPPED -> listOf(
-            "Turn off your receiver.",
-            "Swap the Left and Right cable pairs on the back of the receiver (keep red with red, black with black).",
-            "Run this check again."
+            "Turn off the receiver",
+            "Swap the Left and Right cable pairs on the receiver",
+            "Run this check again"
         )
-        else -> report.recommendations
+        else -> report.recommendations.map { it.trimEnd('.') }
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -498,43 +470,37 @@ fun FriendlyFullResultSection(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(RoundedCornerShape(AppRadii.Panel))
                     .background(AppColors.Surface)
-                    .border(1.dp, AppColors.Border, RoundedCornerShape(16.dp))
-                    .padding(14.dp)
+                    .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Panel))
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Quick ear check: did Left & Right match?", style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Or switch to 'Up close' to detect L/R swap automatically.",
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Did left and right match?", style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "Switch to Up close to verify automatically",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppColors.TextMuted
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     val matched = report.channelConfirm == ChannelConfirm.MATCHED
                     val swapped = report.channelConfirm == ChannelConfirm.SWAPPED
-                    Button(
+                    ConfirmChoiceButton(
+                        label = "Correct",
+                        selected = matched,
+                        selectedColor = AppColors.Positive,
                         onClick = { onConfirmChannels(ChannelConfirm.MATCHED) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (matched) AppColors.AccentGreen else AppColors.SurfaceElevated,
-                            contentColor = if (matched) AppColors.Background else AppColors.TextPrimary
-                        ),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Sounds right")
-                    }
-                    Button(
+                        modifier = Modifier.weight(1f)
+                    )
+                    ConfirmChoiceButton(
+                        label = "Swapped",
+                        selected = swapped,
+                        selectedColor = AppColors.Negative,
                         onClick = { onConfirmChannels(ChannelConfirm.SWAPPED) },
-                        modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (swapped) AppColors.AccentRed else AppColors.SurfaceElevated,
-                            contentColor = AppColors.TextPrimary
-                        ),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("They're swapped")
-                    }
+                        modifier = Modifier.weight(1f)
+                    )
                 }
             }
         }
@@ -549,6 +515,35 @@ fun FriendlyFullResultSection(
 }
 
 @Composable
+private fun ConfirmChoiceButton(
+    label: String,
+    selected: Boolean,
+    selectedColor: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(40.dp)
+            .clip(RoundedCornerShape(AppRadii.Control))
+            .background(if (selected) selectedColor.copy(alpha = 0.16f) else AppColors.SurfaceRaised)
+            .border(
+                1.dp,
+                if (selected) selectedColor.copy(alpha = 0.6f) else AppColors.HairlineStrong,
+                RoundedCornerShape(AppRadii.Control)
+            )
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = if (selected) selectedColor else AppColors.TextPrimary
+        )
+    }
+}
+
+@Composable
 fun FriendlyCloseMicResultSection(
     report: CloseMicReport,
     showAdvanced: Boolean,
@@ -556,19 +551,19 @@ fun FriendlyCloseMicResultSection(
     onShareSummary: (String) -> Unit
 ) {
     val title = when (report.overallVerdict) {
-        OverallVerdict.PASS -> if (report.centerResult != null) "All 3 speakers wired right!" else "All wired correctly!"
-        OverallVerdict.POLARITY_SWAPPED -> report.headline
-        OverallVerdict.CHANNELS_SWAPPED -> "Left & Right are swapped"
-        else -> report.headline
+        OverallVerdict.PASS -> if (report.centerResult != null) "All 3 speakers match" else "Wiring looks right"
+        OverallVerdict.POLARITY_SWAPPED -> report.headline.trimEnd('!', '.')
+        OverallVerdict.CHANNELS_SWAPPED -> "Channels swapped"
+        else -> report.headline.trimEnd('!', '.')
     }
     val rows = buildList {
         add(
             Triple(
-                "Left / Right sides",
+                "Left / right sides",
                 when (report.channelsSwapped) {
                     false -> "Correct"
                     true -> "Swapped"
-                    null -> "Hold closer"
+                    null -> "Unclear"
                 },
                 when (report.channelsSwapped) {
                     false -> CheckState.OK
@@ -579,7 +574,7 @@ fun FriendlyCloseMicResultSection(
         )
         add(
             Triple(
-                "L / R wiring (+/−)",
+                "L / R polarity",
                 when (report.pulsePolarity.verdict) {
                     PolarityVerdict.IN_PHASE -> "Matching"
                     PolarityVerdict.OUT_OF_PHASE -> "Flipped"
@@ -595,7 +590,7 @@ fun FriendlyCloseMicResultSection(
         report.centerResult?.let { c ->
             add(
                 Triple(
-                    "Center wiring (+/−)",
+                    "Center polarity",
                     when (c.verdict) {
                         PolarityVerdict.IN_PHASE -> "Matching"
                         PolarityVerdict.OUT_OF_PHASE -> "Flipped"
@@ -615,8 +610,8 @@ fun FriendlyCloseMicResultSection(
         FriendlyVerdictCard(
             verdict = report.overallVerdict,
             title = title,
-            subtitle = report.summary,
-            stepsToFix = report.recommendations,
+            subtitle = report.summary.trimEnd('!', '.'),
+            stepsToFix = report.recommendations.map { it.trimEnd('!', '.') },
             checkRows = rows
         )
         AdvancedDetailsToggle(
