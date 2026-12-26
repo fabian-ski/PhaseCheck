@@ -3,11 +3,12 @@ PhaseCheck is an offline Android utility for verifying stereo (2.0) and front-st
 Works with any AV receiver, stereo amplifier, or powered speaker setup (Denon, Marantz, Yamaha, Onkyo, Sony, and more).
 
 Features:
-* Check from your seat (~25 s): Plays chirp-synced test pulses and a 3-band low-mid phase sum test (100-360 Hz) over Bluetooth, HDMI, or AUX.
+* Automatic Light and Dark mode: Follows your Android system theme with matching studio speaker visuals.
+* Check from your seat (~25 s): Connect your phone to your receiver via Bluetooth or AUX to play chirp-synced test pulses and a 3-band low-mid phase sum test (100-360 Hz).
 * Check up close (2-step L/R or 3-step L/R/C): Hold your phone ~15-20 cm in front of each woofer to eliminate room reflections and automatically detect both L/R channel swap and +/- polarity inversion. Includes an optional Center (3.0) step compared in the 80-800 Hz woofer band.
-* TV Sync mode: No Bluetooth needed — share the bundled lossless 48 kHz WAV test tracks (or play the companion TV video) from a USB stick, Plex, Cast, or media player, and let your phone passively lock onto embedded chirp markers.
-* Manual test sounds: Loop Left/Right 440 Hz tones, In-Phase vs. Out-of-Phase bass, tweeter pink noise, and woofer polarity pops.
-* Simple by default, advanced on demand: Shows clear pass/fail verdicts and fix steps, with an expandable "Show advanced results" section displaying dB levels, noise floor, balance, 3-band phase deltas, pulse waveform overlay, correlation scores, and a shareable diagnostic summary.
+* TV sync tab: No Bluetooth needed — share the bundled lossless 48 kHz WAV test tracks (or play the companion TV video) from a USB stick, Plex, Cast, or media player, and let your phone passively lock onto embedded chirp markers.
+* Manual tones: Loop Left/Right 440 Hz tones, In-Phase vs. Out-of-Phase bass, Center tones, tweeter pink noise, and woofer polarity pops.
+* Simple by default, advanced on demand: Shows clear pass/fail verdicts, a binding-post wiring diagram, and fix steps, with an expandable "Technical details" section displaying dB levels, noise floor, balance, 3-band phase deltas, pulse waveform overlay, correlation scores, and a shareable diagnostic report.
 
 How it works:
 * Uses single-channel linear FM chirp markers with FFT matched filtering so arbitrary Bluetooth/HDMI/TV latency is automatically compensated and inverted speakers cannot cancel sync markers.
