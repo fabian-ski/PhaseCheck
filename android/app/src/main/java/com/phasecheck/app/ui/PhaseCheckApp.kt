@@ -155,6 +155,7 @@ fun PhaseCheckApp(
                     onMeasureCloseCenter = onMeasureCloseCenter,
                     onStop = onStop,
                     onConfirmChannels = { onConfirmChannels(TestMode.DIRECT, it) },
+                    onOpenTvSync = { onSelectMode(TestMode.TV_LISTEN) },
                     onShareSummary = onShareSummary
                 )
                 TestMode.TV_LISTEN -> TvListenScreen(

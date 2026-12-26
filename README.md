@@ -4,14 +4,23 @@ Offline Android app for checking **stereo (2.0)** and **front-stage (3.0 with Ce
 
 Works with any stereo or 3.0 AV receiver, hi-fi amplifier, or powered speaker setup (Denon, Marantz, Yamaha, Onkyo, Sony, etc.).
 
+<p align="center">
+  <img src="docs/screenshots/hero-showcase.png" alt="PhaseCheck screenshots in Light mode, Dark mode, and 3.0 Center check" width="100%" />
+</p>
+
 ## Features
 
-- **Simple by default, detailed on demand:** Plain-English pass/fail verdicts and step-by-step fix instructions, with an expandable **Show advanced results** drawer containing dB levels, noise floor, balance, 3-band phase deltas, pulse overlay waveforms, correlation scores, and a shareable diagnostic summary.
-- **Check tab**
-  - **From your seat (~25 s):** Plays calibrated chirp-synced stereo pulses and a 3-band low-mid phase sum test from your phone to the receiver (Bluetooth, HDMI, or AUX).
-  - **Up close (2-step L/R or 3-step L/R/C):** Hold your phone ~15–20 cm in front of each woofer to eliminate room reflections and **automatically detect both L/R cable swap and `+/−` polarity inversion**. Optionally toggle **Also check Center speaker (3.0)** to verify a Center speaker against L & R in the woofer band (`80–800 Hz`).
-- **TV Sync tab:** No Bluetooth needed — share the bundled lossless 48 kHz WAVs directly from the app (or play `audio/stereo_check_tv.mp4` via USB, Plex, Cast, or unlisted YouTube upload). The phone passively locks onto embedded chirp markers and grades the speakers automatically.
-- **Manual tab:** Looping stereo tones grouped by purpose (*Which side is which?*, *Does the bass sound full?*, *Center speaker*, and *Extra checks* including tweeter pink noise and woofer polarity pops).
+- **Automatic Light & Dark mode:** Follows your Android system theme — warm paper manual (`#F5F2ED`) by day, matte walnut-charcoal listening room (`#1E1C19`) with matte off-white speakers by night.
+- **Simple by default, detailed on demand:** Plain-English pass/fail verdicts, a binding-post wiring diagram, and step-by-step fix instructions. Expand **Technical details** for dB levels, noise floor, balance, 3-band bass phase deltas, pulse overlay waveforms, correlation scores, and a shareable diagnostic report.
+- **Check tab** *(connect your phone to the receiver via Bluetooth or AUX)*
+  - **From your seat (~25 s):** Plays calibrated chirp-synced stereo pulses and a 3-band low-mid phase sum test from your phone to the receiver.
+  - **Up close (2-step L/R or 3-step L/R/C):** Hold your phone ~15–20 cm in front of each woofer to eliminate room reflections and **automatically detect both L/R cable swap and `+/−` polarity inversion**. Optionally enable **Also check center speaker (3.0)** to verify a Center speaker against L & R in the woofer band (`80–800 Hz`).
+- **TV sync tab:** No Bluetooth needed — share the bundled lossless 48 kHz WAVs directly from the app (or play `audio/stereo_check_tv.mp4` via USB, Plex, Cast, or unlisted YouTube upload). The phone passively locks onto embedded chirp markers and grades the speakers automatically.
+- **Tones tab:** Looping manual signals grouped by purpose (*Channel check*, *Bass phase*, *Center speaker*, and *Driver checks* including tweeter pink noise and woofer polarity pops).
+
+<p align="center">
+  <img src="docs/screenshots/modes-showcase.png" alt="PhaseCheck TV sync and Manual tones screens" width="82%" />
+</p>
 
 ## Generated Test Media (`audio/`)
 

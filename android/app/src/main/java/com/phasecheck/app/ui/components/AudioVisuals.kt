@@ -46,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -75,12 +76,16 @@ import com.phasecheck.app.ui.theme.AppRadii
 import com.phasecheck.app.ui.theme.AppType
 import kotlin.math.abs
 
+@Composable
+@ReadOnlyComposable
 fun verdictColor(verdict: OverallVerdict): Color = when (verdict) {
     OverallVerdict.PASS -> AppColors.Positive
     OverallVerdict.POLARITY_SWAPPED, OverallVerdict.CHANNELS_SWAPPED, OverallVerdict.SPEAKER_MISSING -> AppColors.Negative
     OverallVerdict.LEVEL_IMBALANCE, OverallVerdict.INCONCLUSIVE -> AppColors.Caution
 }
 
+@Composable
+@ReadOnlyComposable
 fun polarityColor(verdict: PolarityVerdict): Color = when (verdict) {
     PolarityVerdict.IN_PHASE -> AppColors.Positive
     PolarityVerdict.OUT_OF_PHASE -> AppColors.Negative
@@ -92,6 +97,7 @@ fun polarityColor(verdict: PolarityVerdict): Color = when (verdict) {
  */
 @Composable
 fun BindingPostPair(modifier: Modifier = Modifier) {
+    val isDark = AppColors.isDark
     Row(
         modifier = modifier,
         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -107,13 +113,17 @@ fun BindingPostPair(modifier: Modifier = Modifier) {
             modifier = Modifier
                 .size(10.dp)
                 .clip(CircleShape)
-                .background(AppColors.Ink)
+                .background(AppColors.NegativePostFill)
+                .then(
+                    if (isDark) Modifier.border(1.dp, AppColors.NegativePostStroke, CircleShape)
+                    else Modifier
+                )
         )
     }
 }
 
 /**
- * Real studio bookshelf speaker photo resting seamlessly on the #F5F2ED paper canvas.
+ * Real studio bookshelf speaker photo resting seamlessly on the active light or dark canvas.
  * No card border or box chrome around the photograph — only quiet hairline channel labels underneath.
  */
 @Composable
@@ -129,13 +139,19 @@ fun SpeakerStageHero(
     centerLabel: String = "Center",
     modifier: Modifier = Modifier
 ) {
-    val imageRes = if (showCenter) R.drawable.speakers_trio else R.drawable.speakers_stereo
+    val isDark = AppColors.isDark
+    val imageRes = when {
+        showCenter && isDark -> R.drawable.speakers_trio_dark
+        showCenter -> R.drawable.speakers_trio
+        isDark -> R.drawable.speakers_stereo_dark
+        else -> R.drawable.speakers_stereo
+    }
 
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Seamless studio photograph with feathered edges into #F5F2ED paper
+        // Seamless studio photograph with feathered edges into the theme canvas
         Box(modifier = Modifier.fillMaxWidth()) {
             Image(
                 painter = painterResource(id = imageRes),
@@ -152,8 +168,8 @@ fun SpeakerStageHero(
                     .background(
                         androidx.compose.ui.graphics.Brush.verticalGradient(
                             0.0f to AppColors.Paper,
-                            0.12f to Color.Transparent,
-                            0.88f to Color.Transparent,
+                            0.10f to Color.Transparent,
+                            0.90f to Color.Transparent,
                             1.0f to AppColors.Paper
                         )
                     )
@@ -285,6 +301,12 @@ fun BindingPostDiagram(
             )
             Text("Speaker", style = AppType.MonoMeta, color = AppColors.InkMuted)
         }
+        val redColor = AppColors.TerminalRed
+        val wireColor = AppColors.NegativeWire
+        val negPostFill = AppColors.NegativePostFill
+        val negPostStroke = AppColors.NegativePostStroke
+        val isDark = AppColors.isDark
+
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
@@ -295,6 +317,7 @@ fun BindingPostDiagram(
             val topY = 12f
             val botY = size.height - 12f
             val stroke = Stroke(width = 4f, cap = StrokeCap.Round)
+            val ringStroke = Stroke(width = 2f)
 
             // Red (+) wire
             val redPath = Path().apply {
@@ -305,7 +328,7 @@ fun BindingPostDiagram(
                     lineTo(rightX, topY)
                 }
             }
-            // Black (-) wire
+            // Negative (-) wire
             val blkPath = Path().apply {
                 moveTo(leftX, botY)
                 if (flipped) {
@@ -315,15 +338,25 @@ fun BindingPostDiagram(
                 }
             }
 
-            drawPath(blkPath, color = AppColors.Ink, style = stroke)
-            drawPath(redPath, color = AppColors.TerminalRed, style = stroke)
+            drawPath(blkPath, color = wireColor, style = stroke)
+            drawPath(redPath, color = redColor, style = stroke)
+
+            fun drawNegPost(center: Offset) {
+                drawCircle(negPostFill, radius = 8f, center = center)
+                if (isDark) drawCircle(negPostStroke, radius = 8f, center = center, style = ringStroke)
+            }
 
             // Left (Receiver) binding posts: + top (red), - bottom (charcoal)
-            drawCircle(AppColors.TerminalRed, radius = 8f, center = Offset(leftX, topY))
-            drawCircle(AppColors.Ink, radius = 8f, center = Offset(leftX, botY))
+            drawCircle(redColor, radius = 8f, center = Offset(leftX, topY))
+            drawNegPost(Offset(leftX, botY))
             // Right (Speaker) binding posts
-            drawCircle(if (flipped) AppColors.Ink else AppColors.TerminalRed, radius = 8f, center = Offset(rightX, topY))
-            drawCircle(if (flipped) AppColors.TerminalRed else AppColors.Ink, radius = 8f, center = Offset(rightX, botY))
+            if (flipped) {
+                drawNegPost(Offset(rightX, topY))
+                drawCircle(redColor, radius = 8f, center = Offset(rightX, botY))
+            } else {
+                drawCircle(redColor, radius = 8f, center = Offset(rightX, topY))
+                drawNegPost(Offset(rightX, botY))
+            }
         }
     }
 }
@@ -695,19 +728,24 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
             Text("Pulse overlay", style = MaterialTheme.typography.titleMedium)
             Text(String.format("r %+.2f", result.correlation), style = AppType.MonoMeta, color = verdictCol)
         }
+        val hairline = AppColors.Hairline
+        val hairlineStrong = AppColors.HairlineStrong
+        val rightWaveColor = AppColors.NegativeWire.copy(alpha = 0.8f)
+        val leftWaveColor = AppColors.TerminalRed
+
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(104.dp)
                 .clip(RoundedCornerShape(AppRadii.Control))
                 .background(AppColors.Paper)
-                .border(1.dp, AppColors.Hairline, RoundedCornerShape(AppRadii.Control))
+                .border(1.dp, hairline, RoundedCornerShape(AppRadii.Control))
         ) {
             val midY = size.height / 2f
             val dash = PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f)
-            drawLine(AppColors.Hairline, Offset(0f, size.height * 0.25f), Offset(size.width, size.height * 0.25f), 1f, pathEffect = dash)
-            drawLine(AppColors.Hairline, Offset(0f, size.height * 0.75f), Offset(size.width, size.height * 0.75f), 1f, pathEffect = dash)
-            drawLine(AppColors.HairlineStrong, Offset(0f, midY), Offset(size.width, midY), 1f)
+            drawLine(hairline, Offset(0f, size.height * 0.25f), Offset(size.width, size.height * 0.25f), 1f, pathEffect = dash)
+            drawLine(hairline, Offset(0f, size.height * 0.75f), Offset(size.width, size.height * 0.75f), 1f, pathEffect = dash)
+            drawLine(hairlineStrong, Offset(0f, midY), Offset(size.width, midY), 1f)
 
             fun drawWave(wave: FloatArray, color: Color, strokeWidth: Float) {
                 if (wave.isEmpty()) return
@@ -722,8 +760,8 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
                 drawPath(path, color = color, style = Stroke(strokeWidth, cap = StrokeCap.Round, join = StrokeJoin.Round))
             }
 
-            drawWave(result.rightPulse.averageWaveform, AppColors.Ink.copy(alpha = 0.65f), 2.5f)
-            drawWave(result.leftPulse.averageWaveform, AppColors.TerminalRed, 3f)
+            drawWave(result.rightPulse.averageWaveform, rightWaveColor, 2.5f)
+            drawWave(result.leftPulse.averageWaveform, leftWaveColor, 3f)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -732,7 +770,7 @@ fun PulseOverlayCard(result: PulsePolarityResult) {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 LegendDot(AppColors.TerminalRed, "Left (${result.leftPulse.detectedCount}/${result.leftPulse.expectedCount})")
-                LegendDot(AppColors.Ink, "Right (${result.rightPulse.detectedCount}/${result.rightPulse.expectedCount})")
+                LegendDot(AppColors.NegativeWire, "Right (${result.rightPulse.detectedCount}/${result.rightPulse.expectedCount})")
             }
             Text("Aligned = match", style = AppType.MonoMeta)
         }

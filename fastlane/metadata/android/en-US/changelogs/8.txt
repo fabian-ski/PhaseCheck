@@ -1,0 +1,4 @@
+- Added automatic Light and Dark mode following the Android system theme.
+- Dark mode uses a warm matte walnut-charcoal listening-room palette with light matte off-white studio speaker photography and updated binding-post diagram contrast.
+- Added night launch theme and dynamic status/navigation bar icon contrast so cold starts and live theme switches stay seamless.
+- Clarified on the first screen that test audio plays from the phone (connect via Bluetooth or AUX) with a quick link to TV sync.

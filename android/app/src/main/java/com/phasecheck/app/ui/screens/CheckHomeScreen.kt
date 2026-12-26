@@ -77,6 +77,7 @@ fun CheckHomeScreen(
     onMeasureCloseCenter: () -> Unit,
     onStop: () -> Unit,
     onConfirmChannels: (ChannelConfirm) -> Unit,
+    onOpenTvSync: () -> Unit,
     onShareSummary: (String) -> Unit
 ) {
     val isCloseMic = state.selectedMode == TestMode.CLOSE_MIC
@@ -102,7 +103,7 @@ fun CheckHomeScreen(
                 style = MaterialTheme.typography.headlineLarge
             )
             Text(
-                text = "Plays short test sounds and listens with your phone mic to catch loose, swapped, or reversed cables",
+                text = "Connect this phone to your receiver (Bluetooth or AUX) to play test tones and listen with the mic",
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppColors.InkSecondary
             )
@@ -222,13 +223,25 @@ fun CheckHomeScreen(
 
         // Choose method — plain radio rows explaining the difference clearly
         Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
-            Text("How to run it", style = MaterialTheme.typography.titleSmall, color = AppColors.InkMuted)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("How to run it", style = MaterialTheme.typography.titleSmall, color = AppColors.InkMuted)
+                Text(
+                    text = "No Bluetooth? TV sync →",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = AppColors.InkSecondary,
+                    modifier = Modifier.clickable(enabled = !busy) { onOpenTvSync() }
+                )
+            }
             Spacer(Modifier.height(6.dp))
             HorizontalDivider(color = AppColors.Hairline, thickness = 1.dp)
             MethodRadioRow(
                 title = "From your seat",
                 meta = "25s",
-                description = "Sit centered between the speakers with receiver in Stereo or Direct",
+                description = "Plays from phone — receiver in Stereo or Direct",
                 selected = !isCloseMic,
                 enabled = !busy,
                 onClick = { onSelectCheckStyle(TestMode.DIRECT) }
@@ -237,7 +250,7 @@ fun CheckHomeScreen(
             MethodRadioRow(
                 title = "Up close to each speaker",
                 meta = "Auto L/R",
-                description = "Hold phone 20 cm from each woofer; catches swapped cables",
+                description = "Plays from phone — hold mic 20 cm from each woofer",
                 selected = isCloseMic,
                 enabled = !busy,
                 onClick = { onSelectCheckStyle(TestMode.CLOSE_MIC) }
@@ -257,7 +270,7 @@ fun CheckHomeScreen(
                         colors = CheckboxDefaults.colors(
                             checkedColor = AppColors.TerminalRed,
                             uncheckedColor = AppColors.InkMuted,
-                            checkmarkColor = AppColors.PaperElevated
+                            checkmarkColor = AppColors.Paper
                         ),
                         modifier = Modifier.size(20.dp)
                     )
