@@ -1,0 +1,23 @@
+# Android / Gradle build outputs & machine-specific config
+android/local.properties
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/**/build/
+android/captures/
+*.iml
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Signing secrets (never commit!)
+*.jks
+*.keystore
+keystore.properties
+
+# Python / macOS / temporary media artifacts
+__pycache__/
+*.py[cod]
+.DS_Store
+audio/_temp_video.mp4

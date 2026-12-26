@@ -1,0 +1,275 @@
+{
+  "sample_rate": 48000,
+  "pulse": {
+    "t_pos_ms": 2.0,
+    "t_neg_ms": 8.0,
+    "amplitude": 0.8,
+    "pre_pad_ms": 2.0,
+    "post_pad_ms": 4.0
+  },
+  "markers": {
+    "left": {
+      "f_start": 1500.0,
+      "f_end": 2800.0,
+      "duration_s": 0.18
+    },
+    "right": {
+      "f_start": 2800.0,
+      "f_end": 1500.0,
+      "duration_s": 0.18
+    },
+    "phase": {
+      "f_start": 3000.0,
+      "f_end": 4500.0,
+      "duration_s": 0.18
+    }
+  },
+  "phase_bands": [
+    {
+      "name": "low",
+      "f_low": 100.0,
+      "f_high": 155.0
+    },
+    {
+      "name": "mid",
+      "f_low": 160.0,
+      "f_high": 240.0
+    },
+    {
+      "name": "upper",
+      "f_low": 250.0,
+      "f_high": 360.0
+    }
+  ],
+  "tracks": {
+    "full": {
+      "file": "stereo_check_full.wav",
+      "sample_rate": 48000,
+      "duration_s": 22.86,
+      "events": [
+        {
+          "id": "wakeup",
+          "start_s": 1.5,
+          "end_s": 1.85
+        },
+        {
+          "id": "marker_left",
+          "start_s": 2.7,
+          "end_s": 2.88
+        },
+        {
+          "id": "left_pulse_0",
+          "start_s": 3.33,
+          "end_s": 3.346
+        },
+        {
+          "id": "left_pulse_1",
+          "start_s": 3.88,
+          "end_s": 3.896
+        },
+        {
+          "id": "left_pulse_2",
+          "start_s": 4.43,
+          "end_s": 4.446
+        },
+        {
+          "id": "left_pulse_3",
+          "start_s": 4.98,
+          "end_s": 4.996
+        },
+        {
+          "id": "left_pulse_4",
+          "start_s": 5.53,
+          "end_s": 5.546
+        },
+        {
+          "id": "left_presence",
+          "start_s": 6.28,
+          "end_s": 7.18
+        },
+        {
+          "id": "marker_right",
+          "start_s": 7.93,
+          "end_s": 8.11
+        },
+        {
+          "id": "right_pulse_0",
+          "start_s": 8.56,
+          "end_s": 8.576
+        },
+        {
+          "id": "right_pulse_1",
+          "start_s": 9.11,
+          "end_s": 9.126
+        },
+        {
+          "id": "right_pulse_2",
+          "start_s": 9.66,
+          "end_s": 9.676
+        },
+        {
+          "id": "right_pulse_3",
+          "start_s": 10.21,
+          "end_s": 10.226
+        },
+        {
+          "id": "right_pulse_4",
+          "start_s": 10.76,
+          "end_s": 10.776
+        },
+        {
+          "id": "right_presence",
+          "start_s": 11.51,
+          "end_s": 12.41
+        },
+        {
+          "id": "marker_phase",
+          "start_s": 13.16,
+          "end_s": 13.34
+        },
+        {
+          "id": "phase_in_low",
+          "start_s": 13.79,
+          "end_s": 14.64
+        },
+        {
+          "id": "phase_out_low",
+          "start_s": 14.94,
+          "end_s": 15.79
+        },
+        {
+          "id": "phase_in_mid",
+          "start_s": 16.24,
+          "end_s": 17.09
+        },
+        {
+          "id": "phase_out_mid",
+          "start_s": 17.39,
+          "end_s": 18.24
+        },
+        {
+          "id": "phase_in_upper",
+          "start_s": 18.69,
+          "end_s": 19.54
+        },
+        {
+          "id": "phase_out_upper",
+          "start_s": 19.84,
+          "end_s": 20.69
+        },
+        {
+          "id": "done_1",
+          "start_s": 21.14,
+          "end_s": 21.3
+        },
+        {
+          "id": "done_2",
+          "start_s": 21.35,
+          "end_s": 21.51
+        },
+        {
+          "id": "done_3",
+          "start_s": 21.56,
+          "end_s": 21.86
+        }
+      ]
+    },
+    "close_mic": {
+      "file": "stereo_check_close_mic.wav",
+      "sample_rate": 48000,
+      "duration_s": 13.13,
+      "events": [
+        {
+          "id": "wakeup",
+          "start_s": 1.0,
+          "end_s": 1.25
+        },
+        {
+          "id": "marker_left",
+          "start_s": 1.85,
+          "end_s": 2.03
+        },
+        {
+          "id": "left_pulse_0",
+          "start_s": 2.48,
+          "end_s": 2.496
+        },
+        {
+          "id": "left_pulse_1",
+          "start_s": 2.98,
+          "end_s": 2.996
+        },
+        {
+          "id": "left_pulse_2",
+          "start_s": 3.48,
+          "end_s": 3.496
+        },
+        {
+          "id": "left_pulse_3",
+          "start_s": 3.98,
+          "end_s": 3.996
+        },
+        {
+          "id": "left_pulse_4",
+          "start_s": 4.48,
+          "end_s": 4.496
+        },
+        {
+          "id": "left_pulse_5",
+          "start_s": 4.98,
+          "end_s": 4.996
+        },
+        {
+          "id": "left_pulse_6",
+          "start_s": 5.48,
+          "end_s": 5.496
+        },
+        {
+          "id": "marker_right",
+          "start_s": 7.48,
+          "end_s": 7.66
+        },
+        {
+          "id": "right_pulse_0",
+          "start_s": 8.11,
+          "end_s": 8.126
+        },
+        {
+          "id": "right_pulse_1",
+          "start_s": 8.61,
+          "end_s": 8.626
+        },
+        {
+          "id": "right_pulse_2",
+          "start_s": 9.11,
+          "end_s": 9.126
+        },
+        {
+          "id": "right_pulse_3",
+          "start_s": 9.61,
+          "end_s": 9.626
+        },
+        {
+          "id": "right_pulse_4",
+          "start_s": 10.11,
+          "end_s": 10.126
+        },
+        {
+          "id": "right_pulse_5",
+          "start_s": 10.61,
+          "end_s": 10.626
+        },
+        {
+          "id": "right_pulse_6",
+          "start_s": 11.11,
+          "end_s": 11.126
+        },
+        {
+          "id": "done",
+          "start_s": 12.11,
+          "end_s": 12.33
+        }
+      ]
+    }
+  }
+}
